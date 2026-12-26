@@ -2,7 +2,7 @@
   "base": {
     "width": 40.0,
     "depth": 40.0,
-    "thickness": 4.0,
+    "thickness": 3.0,
     "stated": true
   },
   "objects": [
@@ -10,7 +10,7 @@
       "name": "cube",
       "group": "cube",
       "method": "cad",
-      "description": "A solid cube with a cylindrical hole drilled straight through from the top face to the bottom face, centered on the cube.",
+      "description": "A solid cube with a cylindrical hole drilled through it from the top face to the bottom face. The hole is centred on the top and bottom faces and runs straight along the z-axis.",
       "size_mm": {
         "x": 20.0,
         "y": 20.0,
@@ -40,7 +40,7 @@
   ],
   "relations": [],
   "assumptions": [
-    "Base thickness chosen as 4 mm since only the footprint was specified."
+    "Base thickness chosen as 3 mm."
   ],
   "conflicts": [],
   "edit_numbers": []

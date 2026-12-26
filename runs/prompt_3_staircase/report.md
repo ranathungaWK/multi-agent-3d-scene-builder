@@ -2,14 +2,14 @@
 
 **Result:** every check passed (13 of 13 checks). Stopped because: all checks passed.
 
-**Cost:** 11 model calls, 9572 tokens, $0.0015, 18 seconds, 0 revision rounds.
+**Cost:** 11 model calls, 9620 tokens, $0.0014, 14 seconds, 0 revision rounds.
 
 ## Assumptions
 
-- Total width (X) is 30 mm, matching the step width.
-- Total depth (Y) is 10 steps × 8 mm = 80 mm.
-- Total height (Z) is 10 steps × 5 mm = 50 mm.
-- Handrail height above the top of each step is approximately 15 mm, with posts 2 mm thick.
+- Total y depth chosen as 10 * 8 = 80 mm from step count and depth
+- Total z height chosen as 10 * 5 = 50 mm from step count and height
+- Handrail height above steps approximately 20 mm
+- Handrail posts are at least 2 mm thick
 
 ## Checks
 
@@ -33,12 +33,12 @@
 
 | Step | Agent | Target | Reason | Outcome |
 |---|---|---|---|---|
-| 1 | planner |  | No plan exists yet. The scene is straightforward (10 identical steps + handrail), so the planner should create the plan before any modelling begins. | plan with 1 objects, 0 already built. |
-| 2 | cad_modeller | staircase | The staircase object is waiting to be built. It is a precise geometric object (steps with exact dimensions), so the cad_modeller should build it now. | staircase built, all 9 checks passed |
-| 3 | assembler |  | All objects are built but the scene hasn't been assembled yet. We need to place and join objects before we can audit or inspect. The assembler is the logical next step. | scene 1: 13 of 13 checks passed |
-| 4 | visual_critic |  | The scene has been assembled and passed all checks, but neither the visual critic nor the prompt auditor has reviewed it yet. Visual inspection should come first to catch any visible geometry mistakes before auditing aga | critic found no major fault. The scene matches the request: a straight staircase of ten steps with a handrail on the left side. |
-| 5 | prompt_auditor |  | The scene has been built, assembled, and visually inspected with no faults. The only remaining step is the prompt audit to verify the plan and scene match the original request before finishing. | audit passed |
-| 6 | finish |  | All objects are built, the scene passed all checks, the visual critic found no faults, and the prompt auditor confirmed the scene matches the request. Everything is complete. | finished |
+| 1 | planner |  | No plan exists yet. The planner must decompose the staircase into individual objects (10 steps and a handrail) before any modelling can begin. | plan with 1 objects, 0 already built. |
+| 2 | cad_modeller | staircase | The staircase object is the only planned object and hasn't been built yet. The cad_modeller should build it now since it's a precise geometric object (steps with exact dimensions). Auditing can wait until the scene is as | staircase built, all 9 checks passed |
+| 3 | assembler |  | All objects are built but the scene has not been assembled yet. The assembler must place and join objects before any visual inspection or audit can be meaningful. Assembly is the prerequisite for further quality checks. | scene 1: 13 of 13 checks passed |
+| 4 | visual_critic |  | The scene has passed all assembly checks but has not been visually inspected or audited. Visual inspection should come first to catch any visible mistakes before auditing. | critic found no major fault. The scene correctly shows a straight staircase with ten steps and a handrail on the left side, matching the user's request. |
+| 5 | prompt_auditor |  | The scene has passed all checks and the visual critic found no faults, but the prompt auditor has not yet verified that the built scene matches the original user request. Running the audit now is the required next step b | audit passed |
+| 6 | finish |  | All objects built, scene assembled with all checks passed, visual critic found no faults, and prompt auditor confirmed the scene matches the request. No remaining work. | finished |
 
 ## Object files
 

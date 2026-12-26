@@ -9,18 +9,19 @@
   "checks_total": 45,
   "stop_reason": "all checks passed",
   "still_failing": [],
-  "steps": 12,
-  "revision_rounds": 2,
-  "model_calls": 23,
-  "tokens": 23743,
-  "cost_usd": 0.005566,
-  "seconds": 50.7,
+  "visual_remarks": [],
+  "steps": 11,
+  "revision_rounds": 1,
+  "model_calls": 21,
+  "tokens": 20734,
+  "cost_usd": 0.005532,
+  "seconds": 36.7,
   "checks": [
     {
       "check": "closed_mesh",
       "applied_to": "scene",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=92047.8 mm3",
+      "measured": "watertight=True, consistent faces=True, volume=96046.9 mm3",
       "limit": "watertight, consistent faces, volume above 0",
       "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
     },
@@ -228,7 +229,7 @@
       "check": "printable",
       "applied_to": "scene",
       "passed": true,
-      "measured": "150.0 x 120.0 x 43.9 mm",
+      "measured": "174.0 x 134.0 x 47.9 mm",
       "limit": "200 x 200 x 200 mm",
       "advice": "Make the scene smaller."
     },
@@ -236,7 +237,7 @@
       "check": "closed_mesh",
       "applied_to": "rabbit",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=9009.5 mm3",
+      "measured": "watertight=True, consistent faces=True, volume=9824.3 mm3",
       "limit": "watertight, consistent faces, volume above 0",
       "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
     },
@@ -252,15 +253,15 @@
       "check": "planned_size",
       "applied_to": "rabbit",
       "passed": true,
-      "measured": "23.6 x 27.2 x 40.0 mm",
-      "limit": "30 x 25 x 40 mm, within 35%",
+      "measured": "26.0 x 29.8 x 45.0 mm",
+      "limit": "30 x 25 x 45 mm, within 35%",
       "advice": "Keep the outer size close to the planned size."
     },
     {
       "check": "closed_mesh",
       "applied_to": "hollow_log",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=8590.8 mm3",
+      "measured": "watertight=True, consistent faces=True, volume=14289.9 mm3",
       "limit": "watertight, consistent faces, volume above 0",
       "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
     },
@@ -276,8 +277,8 @@
       "check": "planned_size",
       "applied_to": "hollow_log",
       "passed": true,
-      "measured": "50.0 x 23.0 x 23.0 mm",
-      "limit": "50 x 20 x 20 mm, within 35%",
+      "measured": "60.0 x 26.0 x 26.0 mm",
+      "limit": "60 x 25 x 25 mm, within 35%",
       "advice": "Keep the outer size close to the planned size."
     },
     {
@@ -292,7 +293,7 @@
       "check": "printable",
       "applied_to": "hollow_log",
       "passed": true,
-      "measured": "thinnest wall 2.99 mm",
+      "measured": "thinnest wall 3.00 mm",
       "limit": "at least 1.2 mm",
       "advice": "Make every wall, rod, leg and panel at least 1.5 mm thick."
     },
@@ -300,7 +301,7 @@
       "check": "closed_mesh",
       "applied_to": "mushroom_1",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=822.0 mm3",
+      "measured": "watertight=True, consistent faces=True, volume=665.2 mm3",
       "limit": "watertight, consistent faces, volume above 0",
       "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
     },
@@ -324,7 +325,7 @@
       "check": "closed_mesh",
       "applied_to": "mushroom_2",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=822.0 mm3",
+      "measured": "watertight=True, consistent faces=True, volume=665.2 mm3",
       "limit": "watertight, consistent faces, volume above 0",
       "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
     },
@@ -348,7 +349,7 @@
       "check": "closed_mesh",
       "applied_to": "mushroom_3",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=822.0 mm3",
+      "measured": "watertight=True, consistent faces=True, volume=665.2 mm3",
       "limit": "watertight, consistent faces, volume above 0",
       "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
     },
@@ -372,18 +373,18 @@
       "check": "round_trip",
       "applied_to": "scene.stl",
       "passed": true,
-      "measured": "watertight=True, consistent faces=True, volume=92047.8 mm3; 1 solid bodies (1 separate surfaces)",
+      "measured": "watertight=True, consistent faces=True, volume=96046.9 mm3; 1 solid bodies (1 separate surfaces)",
       "limit": "loads, closed, one solid body",
       "advice": "Assemble the scene again."
     }
   ],
   "object_sha256": {
-    "base": "4e885ce7df5ad5feb0bf115c7ff60f38a570b6ed8f594bc8ead9aee01ac133f3",
-    "rabbit": "0d01c7ad9a26b75f503e553d826c802575ba1e7f932b021b32758d687a4b43ad",
-    "hollow_log": "7f89ef6c1204322df3d1fa059744bf76085b390da9f4e26586ae31533a64ee24",
-    "mushroom_1": "f6b8b561eb8c67a0e1bdaf68e8d672fb74725e2b4c02b0ba67e53df1ce7b8485",
-    "mushroom_2": "f6b8b561eb8c67a0e1bdaf68e8d672fb74725e2b4c02b0ba67e53df1ce7b8485",
-    "mushroom_3": "f6b8b561eb8c67a0e1bdaf68e8d672fb74725e2b4c02b0ba67e53df1ce7b8485"
+    "base": "140840e5f9ea9e26a17dac41109265a1fb16c58beddc1f42598c23674122b852",
+    "rabbit": "7a0a4ea1e72c76777a468311c6dea75ca30e920d8b0d05c025c0ea2859def67b",
+    "hollow_log": "aadaf914f348ca8e1cf27cc442fd529f1972b19e13b87cbce52b1ac37a3127c1",
+    "mushroom_1": "8b55961fff594df8b1f6dd7eadfcfe0bba49b5d893eae9c5b30c85e070d1be36",
+    "mushroom_2": "8b55961fff594df8b1f6dd7eadfcfe0bba49b5d893eae9c5b30c85e070d1be36",
+    "mushroom_3": "8b55961fff594df8b1f6dd7eadfcfe0bba49b5d893eae9c5b30c85e070d1be36"
   },
   "unchanged_since_edited_run": null
 }

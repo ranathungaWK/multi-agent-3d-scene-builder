@@ -2,30 +2,10 @@
   "base": null,
   "objects": [
     {
-      "name": "ball",
-      "group": "ball",
-      "method": "cad",
-      "description": "A solid sphere with a smooth surface. Diameter is 50 mm.",
-      "size_mm": {
-        "x": 37.4,
-        "y": 37.4,
-        "z": 37.4
-      },
-      "stated_axes": [
-        "x",
-        "y",
-        "z"
-      ],
-      "features": [],
-      "support": null,
-      "inside": "box",
-      "cavity_mm": null
-    },
-    {
       "name": "box",
       "group": "box",
       "method": "cad",
-      "description": "A closed rectangular box with six solid walls and no opening or lid gap. The interior cavity must be large enough to fully enclose the ball. Wall thickness at least 2 mm.",
+      "description": "A closed rectangular box with a flat top, four walls, and a bottom. The box is fully sealed with no visible opening or gap. Its walls are approximately 2 mm thick.",
       "size_mm": {
         "x": 40.0,
         "y": 40.0,
@@ -42,27 +22,33 @@
         "y": 37.6,
         "z": 37.6
       }
+    },
+    {
+      "name": "ball",
+      "group": "ball",
+      "method": "organic",
+      "description": "A solid sphere with a smooth surface. It is fully enclosed inside the box.",
+      "size_mm": {
+        "x": 37.4,
+        "y": 37.4,
+        "z": 37.4
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": "box",
+      "cavity_mm": null
     }
   ],
   "relations": [],
   "assumptions": [
-    "Box y and z sizes chosen as 40 mm each (only x width was stated).",
-    "Ball group has one instance."
+    "Box y and z sizes not given; chosen as 40 mm each to form a cube matching the stated width."
   ],
   "conflicts": [
-    {
-      "problem": "The ball (50 mm diameter) cannot fit inside the box (40 mm wide), since 50 > 40. The request states both sizes explicitly.",
-      "change": "none",
-      "rejected_option": "none",
-      "original_numbers": [
-        50.0,
-        40.0
-      ],
-      "objects": [
-        "ball",
-        "box"
-      ]
-    },
     {
       "problem": "ball is 50 mm but must fit inside box, which is 40 mm wide with walls of at least 1.2 mm.",
       "change": "ball was reduced from 50 mm to 37.4 mm (25.2% smaller).",

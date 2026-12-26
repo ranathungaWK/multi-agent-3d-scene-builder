@@ -1,8 +1,12 @@
 # A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 × 40 mm base
 
-**Result:** every check passed (17 of 17 checks). Stopped because: all checks passed.
+**Result:** every check passed (15 of 15 checks). Stopped because: all checks passed.
 
-**Cost:** 12 model calls, 9806 tokens, $0.0012, 17 seconds, 0 revision rounds.
+**Cost:** 11 model calls, 9459 tokens, $0.0014, 15 seconds, 0 revision rounds.
+
+## Assumptions
+
+- Base thickness chosen as 3 mm (not specified in request).
 
 ## Checks
 
@@ -12,8 +16,6 @@
 | pass | one_piece | scene | 1 solid bodies (1 separate surfaces) | exactly 1 solid body |
 | pass | contact | cube on base | gap 0.000 mm | at most 0.1 mm |
 | pass | overlap | base and cube | depth 0.100 mm | at most 0.3 mm |
-| pass | size | base | x size 40.00 mm | 40 mm, within 0.50 mm |
-| pass | size | base | y size 40.00 mm | 40 mm, within 0.50 mm |
 | pass | printable | scene | 40.0 x 40.0 x 22.9 mm | 200 x 200 x 200 mm |
 | pass | closed_mesh | cube | watertight=True, consistent faces=True, volume=6430.1 mm3 | watertight, consistent faces, volume above 0 |
 | pass | one_piece | cube | 1 solid bodies (1 separate surfaces) | exactly 1 solid body |
@@ -31,11 +33,11 @@
 | Step | Agent | Target | Reason | Outcome |
 |---|---|---|---|---|
 | 1 | planner |  | No plan exists yet. The planner must create the scene plan before any modelling can begin. | plan with 1 objects, 0 already built. |
-| 2 | cad_modeller | cube | The cube object needs to be built first — it is the only object in the plan and nothing can be assembled until it exists. The prompt_auditor can run later once there is a scene to compare against the original request. | cube built, all 9 checks passed |
-| 3 | assembler |  | The cube is built but the scene has not been assembled yet. The assembler needs to place all objects, join them, and measure the scene before any audit or inspection can be meaningful. | scene 1: 17 of 17 checks passed |
-| 4 | visual_critic |  | The scene has been assembled but neither visually inspected nor audited against the original prompt. The visual critic should look first to catch any obvious geometric issues before auditing. | critic found no major fault. The scene shows a 20 mm cube with a 10 mm round hole through it, centered on a 40 × 40 mm base. All requested elements are present and correctly positioned. |
-| 5 | prompt_auditor |  | The scene has been assembled and passed visual inspection, but the prompt auditor hasn't verified that the plan and scene fully match the original request. Auditing now ensures completeness before finishing. | audit passed |
-| 6 | finish |  | All objects are built, scene checks passed, visual critic found no faults, and prompt auditor confirmed the scene matches the request. No remaining work. | finished |
+| 2 | cad_modeller | cube | The cube object is unbuilt and the plan is ready. Building it now is the necessary next step before assembly or auditing. | cube built, all 9 checks passed |
+| 3 | assembler |  | The cube is built but the scene hasn't been assembled yet. The plan only has 1 object (cube), but the user requested a base plate and a hole — the assembler will reveal whether the scene is complete or if the planner nee | scene 1: 15 of 15 checks passed |
+| 4 | visual_critic |  | The scene has passed all 15 checks but hasn't been visually inspected yet. The visual critic should look at the rendered scene to catch any visible mistakes (e.g., missing hole, wrong proportions, missing base) before au | critic found no major fault. The scene correctly shows a 20 mm cube with a 10 mm vertical hole sitting on a 40 x 40 mm base. |
+| 5 | prompt_auditor |  | The scene has passed all checks and the visual critic found no faults, but the prompt_auditor has not yet verified that the built scene matches the original request. This is the last required validation step before finis | audit passed |
+| 6 | finish |  | All objects are built, all checks passed, visual critic found no faults, and the prompt auditor confirmed the scene matches the request. There is nothing left to do. | finished |
 
 ## Object files
 

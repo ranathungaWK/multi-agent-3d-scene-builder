@@ -9,12 +9,13 @@
   "checks_total": 13,
   "stop_reason": "all checks passed",
   "still_failing": [],
+  "visual_remarks": [],
   "steps": 6,
   "revision_rounds": 0,
   "model_calls": 11,
-  "tokens": 9572,
-  "cost_usd": 0.001475,
-  "seconds": 18.0,
+  "tokens": 9620,
+  "cost_usd": 0.001438,
+  "seconds": 13.7,
   "checks": [
     {
       "check": "closed_mesh",

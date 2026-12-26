@@ -5,16 +5,17 @@
   "setup": "full",
   "injected_fault": "api",
   "all_checks_passed": true,
-  "checks_passed": 15,
-  "checks_total": 15,
+  "checks_passed": 17,
+  "checks_total": 17,
   "stop_reason": "all checks passed",
   "still_failing": [],
-  "steps": 7,
+  "visual_remarks": [],
+  "steps": 6,
   "revision_rounds": 0,
-  "model_calls": 17,
-  "tokens": 11395,
-  "cost_usd": 0.001187,
-  "seconds": 19.5,
+  "model_calls": 14,
+  "tokens": 10147,
+  "cost_usd": 0.001185,
+  "seconds": 16.9,
   "checks": [
     {
       "check": "closed_mesh",
@@ -47,6 +48,22 @@
       "measured": "depth 0.100 mm",
       "limit": "at most 0.3 mm",
       "advice": "Move base and cube apart."
+    },
+    {
+      "check": "size",
+      "applied_to": "base",
+      "passed": true,
+      "measured": "x size 40.00 mm",
+      "limit": "40 mm, within 0.50 mm",
+      "advice": ""
+    },
+    {
+      "check": "size",
+      "applied_to": "base",
+      "passed": true,
+      "measured": "y size 40.00 mm",
+      "limit": "40 mm, within 0.50 mm",
+      "advice": ""
     },
     {
       "check": "printable",
