@@ -391,7 +391,7 @@ The edit starts from the prompt 4 run. Unchanged objects are copied, never rebui
 - **Killed process:** finished steps are kept, the interrupted one runs again. Files are written under a temporary name first, so none is half-written.
 - **Interrupted model call:** its worst-case cost is recorded before sending, so a resumed run can never spend past its limit unnoticed.
 - **Faulty object in storage:** a failed object is marked bad, so its hash can never be reused as a good copy. The `tear` fault tests this.
-- **Default limits per run:** 40 steps, 300,000 tokens, USD 0.10, and three tries per object before changing model. At a limit, the best scene is returned with a list of what still fails.
+- **Default limits per run:** 40 steps, 300,000 tokens, USD 0.06, and three tries per object before changing model. At a limit, the best scene is returned with a list of what still fails.
 
 ### Injected faults
 
@@ -420,13 +420,23 @@ $$
 C_{\text{comparison}} = 54 \times 0.0326 \approx 1.76\ \text{USD}
 $$
 
-The absolute worst case, with every comparison run at its cap:
+The key from HR has a limit of **USD 6**, not the USD 8 in the email, and expires on 1 January 2027 **[tested]**. The cap per run is therefore USD 0.06. If every comparison run hit its cap:
 
 $$
-54 \times 0.10 = 5.40\ \text{USD}
+54 \times 0.06 = 3.24\ \text{USD}
 $$
 
-Both fit inside USD 8. Real numbers replace these after the first live run.
+| Budget | USD |
+|---|---|
+| Comparison, at the cap | 3.24 |
+| Eight prompts and four faults, at the cap | 0.72 |
+| Development and practice prompts | 1.50 |
+| Reserve | 0.54 |
+| **Total** | **6.00** |
+
+The key also requires providers that keep no data, so the client requests only those. Reviewers running their three prompts should use their own key.
+
+Real numbers replace these after the first live run.
 
 ## 10. Today's work, in order
 
@@ -476,14 +486,13 @@ All use the same geometry tools, checks and limits. Setup 3 gets the stronger mo
 
 | Needed | When | Why |
 |---|---|---|
-| **OpenRouter API key** | Before stage 6 | Blocks every live result. HR may be slow on a holiday weekend; your own key with a small top-up avoids waiting |
-| Send the credits email | Now | Still an unsent draft |
+| ~~OpenRouter API key~~ | Done | Received from HR; stored only in the ignored `.env` file |
 | Make the repository private | Before the first push | It is public, so other candidates could see it |
 | Read the Qwen4 licence on Hugging Face | Before stage 9 | I cannot open that site from here |
 | Record the video | After stage 8 | About five minutes; I provide the script |
 | Read the code and design note | Before 30 December | The third interview will probably cover it |
 
-**Never paste the key into the chat.** I will open a secure form for it.
+**The key must never appear in** Git, traces, reports or the video. Before submission, scan the full history for it.
 
 ## 12. Nothing-missing checklist
 
