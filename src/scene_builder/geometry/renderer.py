@@ -33,7 +33,9 @@ VIEWS = {
 }
 
 
-def render(mesh: trimesh.Trimesh, parts: dict[str, trimesh.Trimesh], view: str, size: int = 512, label: str = "") -> bytes:
+def render(
+    mesh: trimesh.Trimesh, parts: dict[str, trimesh.Trimesh], view: str, size: int = 512, label: str = ""
+) -> bytes:
     """One PNG. The shape comes from the finished scene, and the colours show which object is where."""
     turn, lift = np.radians(VIEWS[view])
     back = np.array([np.cos(lift) * np.cos(turn), np.cos(lift) * np.sin(turn), np.sin(lift)])
