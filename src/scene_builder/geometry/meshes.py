@@ -1,0 +1,51 @@
+"""Small helpers to move between trimesh (measuring) and manifold3d (joining)."""
+
+from __future__ import annotations
+
+import manifold3d
+import numpy as np
+import trimesh
+
+
+def to_manifold(mesh: trimesh.Trimesh) -> manifold3d.Manifold:
+    """Raises ValueError if the mesh is not closed."""
+    solid = manifold3d.Manifold(
+        manifold3d.Mesh64(
+            vert_properties=np.asarray(mesh.vertices, dtype=np.float64),
+            tri_verts=np.asarray(mesh.faces, dtype=np.uint64),
+        )
+    )
+    if solid.status() != manifold3d.Error.NoError or solid.is_empty():
+        raise ValueError(f"mesh is not a closed solid ({solid.status().name})")
+    return solid
+
+
+def to_trimesh(solid: manifold3d.Manifold) -> trimesh.Trimesh:
+    data = solid.to_mesh64()
+    return trimesh.Trimesh(np.asarray(data.vert_properties)[:, :3], np.asarray(data.tri_verts), process=False)
+
+
+def signed_volume(mesh: trimesh.Trimesh) -> float:
+    return float(np.einsum("ij,ij->", mesh.triangles[:, 0], np.cross(mesh.triangles[:, 1], mesh.triangles[:, 2])) / 6)
+
+
+def centred(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """Puts an object in its own standard position: centred on x and y, standing on z = 0."""
+    out = mesh.copy()
+    low, high = out.bounds
+    out.apply_translation([-(low[0] + high[0]) / 2, -(low[1] + high[1]) / 2, -low[2]])
+    return out
+
+
+def placed(mesh: trimesh.Trimesh, x: float, y: float, z: float, rotation_deg: float = 0.0) -> trimesh.Trimesh:
+    """Rotates about z, recentres the outline, then moves the object to its place."""
+    out = mesh.copy()
+    if rotation_deg:
+        out.apply_transform(trimesh.transformations.rotation_matrix(np.radians(rotation_deg), [0, 0, 1]))
+        out = centred(out)
+    out.apply_translation([x, y, z])
+    return out
+
+
+def base_plate(width: float, depth: float, thickness: float) -> trimesh.Trimesh:
+    return centred(trimesh.creation.box((width, depth, thickness)))

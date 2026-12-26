@@ -131,9 +131,19 @@ def strict_schema(model: type[Strict]) -> dict[str, Any]:
             return [clean(n) for n in node]
         if not isinstance(node, dict):
             return node
-        drop = {"default", "title", "pattern", "minimum", "maximum", "exclusiveMinimum", "maxLength",
-                "minLength", "minItems", "maxItems"}
-        out = {}
+        drop = {
+            "default",
+            "title",
+            "pattern",
+            "minimum",
+            "maximum",
+            "exclusiveMinimum",
+            "maxLength",
+            "minLength",
+            "minItems",
+            "maxItems",
+        }
+        out: dict[str, Any] = {}
         for key, value in node.items():
             if key == "properties":
                 out[key] = {name: clean(v) for name, v in value.items()}

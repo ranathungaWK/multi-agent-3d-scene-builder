@@ -10,9 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 Name = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,39}$")]
 Axis = Literal["x", "y", "z"]
-RelationKind = Literal[
-    "beside", "in_front_of", "behind", "left_of", "right_of", "opposite_side_of", "not_touching"
-]
+RelationKind = Literal["beside", "in_front_of", "behind", "left_of", "right_of", "opposite_side_of", "not_touching"]
 BASE = "base"
 
 
