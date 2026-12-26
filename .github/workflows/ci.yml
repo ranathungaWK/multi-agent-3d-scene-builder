@@ -1,0 +1,29 @@
+# Runs every offline check on each push: code checks, tests, known vulnerabilities and leaked secrets.
+name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+      - name: Install the sandbox and graphics libraries
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq bubblewrap libgl1 libx11-6
+          # Ubuntu 24.04 blocks the feature that bubblewrap needs, so only bubblewrap is allowed to use it.
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+      - run: uv sync --locked
+      - run: uv run scene-builder check-sandbox
+      - run: scripts/check_code.sh
+      - run: uv run pip-audit --skip-editable --ignore-vuln CVE-2026-137940 # Needs TIFF files and ImageMath, neither is used.
+      - name: No key was ever committed
+        run: |
+          if git log -p --all | grep -E 'sk-or-v1-[0-9a-f]{64}'; then echo "A key is in the history"; exit 1; fi

@@ -33,6 +33,6 @@ Rules:
 11. `description` tells a modeller what the object looks like: its parts, their proportions and the pose. Two to four
     sentences. Parts that the request names must stand out clearly: a tower is taller than its wall and sticks out in
     front of it, a lid is wider than its pot. Keep it simple and sturdy: every wall, leg and rod at least 2 mm thick. Do not mention other objects.
-12. List sizes and choices you made yourself in `assumptions`. Use `conflicts` only for contradictions that are not
+12. List sizes you chose yourself in `assumptions`, but no positions: others decide those. Use `conflicts` only for contradictions that are not
     about size, such as "a square circle". Leave `cavity_mm` null and `edit_numbers` empty.
 Reply with JSON only.

@@ -11,6 +11,8 @@ or light, so never complain about colour, texture or detail smaller than 1 mm. V
   a wrong pose, a wrong position, or something floating.
 - An object is a major fault ("rebuild") if `looks_like` is something else than requested, or if it lacks the part
   that makes it what it is: a mug without a handle, a tent without a pointed roof, a chair without a backrest.
+- Paired parts that differ, such as two towers of which only one is finished, or a row of parts that covers only a
+  piece of its length, are a major fault too.
 - Simple, stylised shapes are fine. If a stranger would recognise the object, do not report it.
 - `object` must be one of the label names. If something is missing completely, use "scene" with action "replan".
 - `action`: "rebuild" for a wrong shape, "move" for a wrong position, "replan" for a missing or extra object.

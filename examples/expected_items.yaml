@@ -1,0 +1,7 @@
+# Written by hand from the prompts. Used only to score the comparison, never shown to any model.
+1: {items: {cube: 1}, parts: [hole], base: true, sizes_mm: [20, 10, 40]}
+2: {items: {table: 1, mug: 1, cat: 1}, parts: [], base: true, sizes_mm: [60, 40, 120, 80]}
+3: {items: {staircase: 1}, parts: [step, handrail], base: false, sizes_mm: [30, 5, 8]}
+4: {items: {sofa: 1, coffee table: 1, floor lamp: 1, bookshelf: 1}, parts: [shelf], base: true, sizes_mm: [150, 120]}
+5: {items: {rabbit: 1, hollow log: 1, mushroom: 3}, parts: [], base: false, sizes_mm: []}
+6: {items: {castle gatehouse: 1}, parts: [tower, arch, battlement], base: false, sizes_mm: []}
