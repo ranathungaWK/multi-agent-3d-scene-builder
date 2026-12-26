@@ -14,5 +14,6 @@ def check_closed_mesh(mesh: trimesh.Trimesh, name: str) -> CheckResult:
         passed=tight and oriented and volume > 0,
         measured=f"watertight={tight}, consistent faces={oriented}, volume={volume:.1f} mm3",
         limit="watertight, consistent faces, volume above 0",
-        advice="Rebuild this object as one closed solid.",
+        advice="Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: "
+        "make them overlap by 0.5 mm.",
     )

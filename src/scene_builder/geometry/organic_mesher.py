@@ -11,7 +11,7 @@ from ..contracts.scene_plan import Size
 from .meshes import centred, to_manifold, to_trimesh
 
 GRID = 72
-MOST_OF_IT = 0.7
+MOST_OF_IT = 0.5
 
 
 def _turn(degrees: list[float]) -> np.ndarray:
@@ -90,8 +90,9 @@ def build_organic(shape: OrganicShape, size: Size, stated_axes: list[str]) -> tr
             field = np.maximum(field, -d)
             removed |= d < 0
     for blob in added if removed.any() else []:
-        inside = (_ellipsoid(points, blob) if blob.shape == "ellipsoid" else _capsule(points, blob)) < 0
-        if inside.any() and removed[inside].mean() > MOST_OF_IT:
+        d = _ellipsoid(points, blob) if blob.shape == "ellipsoid" else _capsule(points, blob)
+        skin = (d < 0) & (d > -0.3 * abs(d.min()))  # A hollowed part keeps its skin, a deleted one does not.
+        if skin.any() and removed[skin].mean() > MOST_OF_IT:
             raise ValueError(f"a cut removes almost all of '{blob.part}'. Make the cut smaller or leave it out")
 
     grid = -field

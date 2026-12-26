@@ -30,6 +30,9 @@ from ..storage.safe_paths import inside, safe_name
 from . import fault_injection
 from .best_scene import keep_best
 
+# While the prompt says one of these words, no agent may drop the see-through check.
+SEE_THROUGH = re.compile(r"through|hollow|\b(arch|tunnel|tube|pipe|window|ring|opening)", re.I)
+
 
 class Workshop:
     def __init__(self, folder: Path, state: RunState, sandbox: Sandbox, sandbox_seconds: int = 60) -> None:
@@ -75,6 +78,10 @@ class Workshop:
             item = items[change.object]
             if change.new_size_mm:
                 self._resize(data, item, change.new_size_mm.model_dump(), list(change.changed_axes))
+            if change.drop_opening:
+                if SEE_THROUGH.search(self.state.prompt):
+                    raise ValueError("the prompt asks for something hollow or see-through, so the opening must stay")
+                item["features"] = [f for f in item["features"] if f["kind"] != "opening"]
             if change.new_description:
                 item["description"] = change.new_description
         for new in edit.add:
@@ -312,7 +319,7 @@ class Workshop:
         state = self.state
         in_scene = [p.object for p in state.scene.placements] if state.scene else self.plan.names()
         state.audit = audit
-        state.audit_problems = coverage_problems(audit, self.plan, in_scene)
+        state.audit_problems = coverage_problems(audit, self.plan, in_scene, f"{state.prompt} {state.edit_text or ''}")
         state.audit_version = state.scene_version if state.scene else 0
         return "audit found: " + "; ".join(state.audit_problems) if state.audit_problems else "audit passed"
 

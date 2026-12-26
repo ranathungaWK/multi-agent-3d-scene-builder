@@ -28,6 +28,7 @@ class ObjectChange(Strict):
     new_size_mm: Size | None = None
     changed_axes: list[Literal["x", "y", "z"]] = Field(default_factory=list)
     new_description: str | None = None
+    drop_opening: bool = False  # The plan wrongly said that this object can be seen through.
 
 
 class ObjectMove(Strict):

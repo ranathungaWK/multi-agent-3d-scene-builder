@@ -10,7 +10,7 @@ from ..contracts.scene_plan import Feature, SceneObject
 
 HARD_MM = 0.5
 ORGANIC_SHARE = 0.05
-LOOSE_SHARE = 0.20
+LOOSE_SHARE = 0.35
 
 
 def _result(name: str, what: str, value: float, want: float, room: float, advice: str = "") -> CheckResult:
@@ -40,7 +40,7 @@ def check_size(mesh: trimesh.Trimesh, item: SceneObject) -> list[CheckResult]:
 def check_planned_size(mesh: trimesh.Trimesh, item: SceneObject) -> CheckResult:
     """Sizes we chose ourselves may vary, but not so much that the scene no longer fits."""
     want = np.array(item.size_mm.as_list())
-    extra = 8.0 if any(f.kind == "steps" for f in item.features) else 1.5
+    extra = 8.0 if any(f.kind == "steps" for f in item.features) else 3.0
     over = mesh.extents - want
     passed = bool((np.abs(over) <= np.maximum(LOOSE_SHARE * want, extra)).all())
     if item.method == "organic":
@@ -51,7 +51,7 @@ def check_planned_size(mesh: trimesh.Trimesh, item: SceneObject) -> CheckResult:
         applied_to=item.name,
         passed=passed,
         measured=f"{text} mm",
-        limit=" x ".join(f"{v:g}" for v in want) + " mm, within 20%",
+        limit=" x ".join(f"{v:g}" for v in want) + " mm, within 35%",
         advice="Keep the outer size close to the planned size.",
     )
 

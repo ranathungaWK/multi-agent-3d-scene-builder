@@ -12,11 +12,13 @@ from scene_builder.checks.one_piece import check_one_piece
 from scene_builder.checks.overlap import check_overlap
 from scene_builder.checks.position import check_enclosed
 from scene_builder.checks.printable import check_fits_printer, check_walls, thinnest_wall
+from scene_builder.checks.prompt_coverage import coverage_problems
 from scene_builder.checks.round_trip import check_round_trip
 from scene_builder.checks.size import check_size
 from scene_builder.checks.through_holes import check_hole, check_opening, hole_count
+from scene_builder.contracts.agent_messages import AuditList
 from scene_builder.contracts.check_results import failed
-from scene_builder.contracts.scene_plan import Feature
+from scene_builder.contracts.scene_plan import Feature, ScenePlan
 from scene_builder.geometry.joining import join
 from scene_builder.geometry.meshes import placed
 from scene_builder.geometry.stl_files import write_stl
@@ -146,3 +148,16 @@ def test_round_trip(tmp_path):
     assert check_round_trip(tmp_path / "scene.stl").passed
     (tmp_path / "scene.stl").write_bytes(b"solid nothing")
     assert not check_round_trip(tmp_path / "scene.stl").passed
+
+
+def test_invented_objects_are_found():
+    plan = ScenePlan(objects=[s.item("bridge", 100, 30, 30), s.item("mushroom_1", 10, 10, 10)])
+    audit = AuditList.model_validate({"items": [{"item": "bridge", "count": 1}, {"item": "duck", "count": 1}]})
+    found = coverage_problems(audit, plan, plan.names(), "a long bridge")
+    assert found == ["the prompt never asks for mushroom_1: remove it"], "an invented audit item must be ignored too"
+
+
+def test_a_plate_can_be_an_object():
+    plan = ScenePlan(objects=[s.item("plate", 60, 40, 5)])
+    audit = AuditList.model_validate({"items": [{"item": "plate", "count": 1}]})
+    assert coverage_problems(audit, plan, plan.names(), "a plate with four holes") == []

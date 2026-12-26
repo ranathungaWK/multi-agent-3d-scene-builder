@@ -31,5 +31,14 @@ result = top + leg + slab - hole
 for i in range(4):
     result += Pos(10 * i - 15, 0, 5) * Box(3, 3, 10)
 ```
+Stairs with a rail on the left (n steps, w wide, h high, d deep), later moved to the middle:
+```python
+n, w, h, d, rail = 6, 40, 6, 10, 12
+result = Pos(-w / 2 - 0.9, n * d - 1, (n * h + rail) / 2) * Box(2, 2, n * h + rail)
+result += Pos(-w / 2 - 0.9, 1, (h + rail) / 2) * Box(2, 2, h + rail)
+for i in range(n):
+    result += Pos(0, (i * d + n * d) / 2, (i + 1) * h / 2) * Box(w, (n - i) * d, (i + 1) * h)
+    result += Pos(-w / 2 - 0.9, (i + 0.5) * d, (i + 1) * h + rail - 2) * Box(2, d + 0.6, h + 2)
+```
 An arch is a box with a cylinder (axis along y) on top, both cut away together.
 Reply with one Python code block only.

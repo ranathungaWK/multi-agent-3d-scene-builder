@@ -63,21 +63,24 @@ def numbers_in(plan: ScenePlan) -> list[float]:
     return values
 
 
-def coverage_problems(audit: AuditList, plan: ScenePlan, in_scene: list[str]) -> list[str]:
-    """Plain sentences about what is missing. Empty means everything is covered."""
-    problems = []
+def coverage_problems(audit: AuditList, plan: ScenePlan, in_scene: list[str], prompt: str) -> list[str]:
+    """Plain sentences about what is missing or extra. Empty means everything is covered."""
+    said = set(words(prompt))
+    # The auditor can make mistakes too: only things that the prompt really says are used.
+    audit = audit.model_copy(update={"items": [i for i in audit.items if set(words(i.item)) & said]})
+    problems = _extra(audit, plan, said)
     texts = " ".join(f"{o.name} {o.description} {' '.join(f.kind for f in o.features)}" for o in plan.objects)
     all_words = set(words(texts.replace("_", " ")))
     for item in audit.items:
         wanted = words(item.item)
-        if not wanted or wanted[-1] == BASE:
-            if wanted and plan.base is None:
-                problems.append("the prompt asks for a base, but the plan has none")
-            continue
         same = [
             o for o in plan.objects
             if _alike(wanted, words(o.group.replace("_", " "))) or _alike(wanted, words(re.sub(r"[_\d]+", " ", o.name)))
         ]  # fmt: skip
+        if not same and wanted[-1] == BASE:
+            if plan.base is None:
+                problems.append("the prompt asks for a base, but the plan has none")
+            continue
         if same and not item.is_part_of_another_item:
             built = [o for o in same if o.name in in_scene]
             if len(same) != item.count:
@@ -99,3 +102,14 @@ def coverage_problems(audit: AuditList, plan: ScenePlan, in_scene: list[str]) ->
         if not any(abs(value - k) < 0.01 for k in known):
             problems.append(f"the prompt states {value:g} mm, but no size in the plan uses it")
     return problems
+
+
+def _extra(audit: AuditList, plan: ScenePlan, said: set[str]) -> list[str]:
+    """Objects that neither the prompt nor the auditor names were invented by the planner."""
+    known = [words(i.item) for i in audit.items]
+    out = []
+    for o in plan.objects:
+        name = words(o.group.replace("_", " "))
+        if name and not set(name) & said and not any(_alike(k, name) for k in known):
+            out.append(f"the prompt never asks for {o.name}: remove it")
+    return out
