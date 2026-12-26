@@ -69,8 +69,9 @@ def coverage_problems(audit: AuditList, plan: ScenePlan, in_scene: list[str], pr
     # The auditor can make mistakes too: only things that the prompt really says are used.
     audit = audit.model_copy(update={"items": [i for i in audit.items if set(words(i.item)) & said]})
     problems = _extra(audit, plan, said)
-    texts = " ".join(f"{o.name} {o.description} {' '.join(f.kind for f in o.features)}" for o in plan.objects)
-    all_words = set(words(texts.replace("_", " ")))
+    texts = " ".join(f"{o.name} {o.description}" for o in plan.objects)
+    kinds = " ".join(f.kind + (" handrail" if f.handrail_side else "") for o in plan.objects for f in o.features)
+    all_words = set(words(f"{texts} {kinds}".replace("_", " ")))
     for item in audit.items:
         wanted = words(item.item)
         same = [

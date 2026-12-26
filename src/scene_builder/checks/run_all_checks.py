@@ -33,9 +33,10 @@ def check_object(mesh: trimesh.Trimesh, item: SceneObject) -> list[CheckResult]:
         *check_size(mesh, item),
         check_planned_size(mesh, item),
     ]
+    total = sum(f.count for f in item.features if f.kind == "hole")
     for f in item.features:
         if f.kind == "hole":
-            results += check_hole(mesh, item.name, f)
+            results += check_hole(mesh, item.name, f, total)
         elif f.kind == "opening":
             results.append(check_opening(mesh, item.name, f))
         elif f.kind == "shelves":

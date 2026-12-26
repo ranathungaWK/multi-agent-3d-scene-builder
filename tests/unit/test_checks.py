@@ -14,6 +14,7 @@ from scene_builder.checks.position import check_enclosed
 from scene_builder.checks.printable import check_fits_printer, check_walls, thinnest_wall
 from scene_builder.checks.prompt_coverage import coverage_problems
 from scene_builder.checks.round_trip import check_round_trip
+from scene_builder.checks.run_all_checks import check_object
 from scene_builder.checks.size import check_size
 from scene_builder.checks.through_holes import check_hole, check_opening, hole_count
 from scene_builder.contracts.agent_messages import AuditList
@@ -161,3 +162,19 @@ def test_a_plate_can_be_an_object():
     plan = ScenePlan(objects=[s.item("plate", 60, 40, 5)])
     audit = AuditList.model_validate({"items": [{"item": "plate", "count": 1}]})
     assert coverage_problems(audit, plan, plan.names(), "a plate with four holes") == []
+
+
+def crossing_block(blocked: bool) -> list:
+    along = m.Manifold.cylinder(100, 6, 6, 64).translate((0, 0, -50)).rotate((0, 90, 0)).translate((0, 0, 15))
+    down = m.Manifold.cylinder(100, 3, 3, 64).translate((-20, 0, 15 if blocked else -50))
+    solid = s.mesh(s.box(60, 30, 30) - along - down)
+    holes = [{"kind": "hole", "axis": "x", "diameter": 12}, {"kind": "hole", "axis": "z", "diameter": 6}]
+    return check_object(solid, s.item("block", 60, 30, 30, features=holes))
+
+
+def test_two_crossing_holes_are_accepted():
+    assert not failed(crossing_block(blocked=False))
+
+
+def test_a_blocked_crossing_hole_is_found():
+    assert "through_holes" in {r.check for r in failed(crossing_block(blocked=True))}

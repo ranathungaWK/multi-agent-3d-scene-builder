@@ -175,3 +175,4 @@ def test_handrail_is_added_to_the_planned_width():
     steps = {"kind": "steps", "count": 10, "width": 30, "height": 5, "depth": 8, "handrail_side": "left"}
     plan = resolve(ScenePlan(objects=[s.item("stairs", 30, 80, 65, features=[steps])]))
     assert plan.objects[0].size_mm.x == pytest.approx(31.9)
+    assert plan.objects[0].size_mm.z == 65

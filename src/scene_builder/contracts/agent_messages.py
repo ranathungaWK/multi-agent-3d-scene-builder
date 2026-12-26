@@ -93,6 +93,7 @@ class SeenCount(Strict):
     item: str
     expected_from_prompt: int
     seen: int
+    looks_like: str = ""
 
 
 class Fault(Strict):

@@ -39,14 +39,17 @@ def clear_openings(mesh: trimesh.Trimesh, axis: str, ground_closed: bool) -> lis
     return sorted((s for s in areas if s > 0.5), reverse=True)
 
 
-def check_hole(mesh: trimesh.Trimesh, name: str, f: Feature) -> list[CheckResult]:
+def check_hole(mesh: trimesh.Trimesh, name: str, f: Feature, total: int | None = None) -> list[CheckResult]:
+    """`total` is the number of holes in all directions. Holes that cross inside the object join up, and then the
+    mesh has more tunnels than drilled holes, so with several directions the mesh count is only a lower limit."""
     openings = clear_openings(mesh, f.axis, ground_closed=False)
     holes = hole_count(mesh)
+    enough = holes == f.count if total in (None, f.count) else holes >= (total or 0)
     results = [
         CheckResult(
             check="through_holes",
             applied_to=name,
-            passed=holes == f.count and len(openings) == f.count,
+            passed=enough and len(openings) == f.count,
             measured=f"{holes} holes in the mesh, {len(openings)} clear along {f.axis}",
             limit=f"{f.count}",
             advice=f"Cut exactly {f.count} hole(s) right through along the {f.axis} axis, longer than the object.",

@@ -5,10 +5,13 @@ or light, so never complain about colour, texture or detail smaller than 1 mm. V
 {DIRECTIONS}
 
 - `counts`: for every object in the request, how many the request asks for and how many you can see.
+  Fill `looks_like` honestly: what would a stranger call this shape, without the label and without the request?
 - `faults`: only clear, visible mistakes that a person would notice:
   a missing or extra object, an object that is not recognisable, a missing part that the request names,
   a wrong pose, a wrong position, or something floating.
-- Simple, stylised shapes are fine. If an object is recognisable, do not report it.
+- An object is a major fault ("rebuild") if `looks_like` is something else than requested, or if it lacks the part
+  that makes it what it is: a mug without a handle, a tent without a pointed roof, a chair without a backrest.
+- Simple, stylised shapes are fine. If a stranger would recognise the object, do not report it.
 - `object` must be one of the label names. If something is missing completely, use "scene" with action "replan".
 - `action`: "rebuild" for a wrong shape, "move" for a wrong position, "replan" for a missing or extra object.
 - `severity`: "major" if the request is not met, otherwise "minor".

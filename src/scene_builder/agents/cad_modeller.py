@@ -32,7 +32,8 @@ def describe(item: SceneObject) -> str:
         if f.handrail_side and f.width:
             lines.append(
                 f"Every step is a full {f.width:g} mm wide, measured WITHOUT the handrail. The handrail is extra and "
-                f"makes the whole object {s.x:g} mm wide. This is more important than the description."
+                f"makes the whole object {s.x:g} mm wide. It ends about 15 mm above the top step. "
+                "This is more important than the description."
             )
     return "\n".join(lines)
 

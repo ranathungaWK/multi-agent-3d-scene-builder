@@ -7,6 +7,7 @@ from ..contracts.scene_plan import BASE, Base, Conflict, Feature, ScenePlan, Siz
 PRINTER_MM = 200.0
 WALL = 1.2
 CLEARANCE = 0.2
+RAIL_ABOVE = 15.0
 RAIL = 1.9  # A 2 mm handrail beside the steps, overlapping them by 0.1 mm.
 AXES = ("x", "y", "z")
 
@@ -24,6 +25,8 @@ def tidy(plan: ScenePlan) -> ScenePlan:
             steps = next(f for f in o.features if f.kind == "steps")
             if steps.handrail_side and steps.width:
                 o.size_mm.x = max(o.size_mm.x, _round(steps.width + RAIL))
+                if steps.height:  # The rail also rises above the top step.
+                    o.size_mm.z = max(o.size_mm.z, _round(steps.count * steps.height + RAIL_ABOVE))
         o.stated_axes = sorted(set(o.stated_axes))
         if o.inside:
             o.support = None
