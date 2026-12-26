@@ -1,6 +1,6 @@
 # Multi-agent 3D scene builder: one-day implementation plan
 
-**Status:** version 3 (prompt auditor added), for review. No project code written yet.
+**Status:** version 4 (full review against the assignment), for review. No project code written yet.
 **Build day:** 26 December 2026
 **Submission deadline:** 29 December 2026, 23:59 IST
 
@@ -85,6 +85,10 @@ contracts            shared data shapes, depends on nothing
 **The order is not hard-coded.** The supervisor may choose any agent at any step. Code refuses only impossible choices, such as assembling before any object exists, and sends the refusal back. `finish` is refused while a check fails, unless a limit is reached. If a supervisor model keeps making invalid choices, a second model takes over. If that fails too, the run ends with the best scene so far.
 
 **Vision leads to real corrections.** A critic fault must name an object and causes a rebuild or a move, then new images. The before and after images are both saved.
+
+**A wrong critic must not spoil a good object.** The old version is kept, and a new one replaces it only if it passes every geometry check. The critic gets at most two correction rounds per object. Faults still open after that are listed in the report.
+
+**The critic also sees inside.** Besides outside views, it gets cut-away views through hollow or enclosed objects. A ball in a closed box is invisible from outside **[tested]**.
 
 ### The prompt auditor
 
@@ -189,10 +193,11 @@ multi-agent-3d-scene-builder/
 │   ├── geometry/                 MAKES THE 3D SHAPES
 │   │   ├── organic_mesher.py     Blended shapes to mesh
 │   │   ├── placement.py          Rules to exact positions
+│   │   ├── directions.py         What left, front and up mean
 │   │   ├── joining.py            Joins objects into one solid
 │   │   ├── conflict_finder.py    Detects impossible requests
 │   │   ├── stl_files.py          Safe STL reading and writing
-│   │   └── renderer.py           Images for the critic
+│   │   └── renderer.py           Outside and cut-away images
 │   │
 │   ├── checks/                   MEASURES THE RESULT, NO AI
 │   │   ├── closed_mesh.py
@@ -204,6 +209,7 @@ multi-agent-3d-scene-builder/
 │   │   ├── printable.py
 │   │   ├── round_trip.py
 │   │   ├── counts_and_spacing.py  Extra: "three", "none touching"
+│   │   ├── position.py           Extra: "beside", "in front of", "left"
 │   │   ├── prompt_coverage.py    Extra: compares the audit with the scene
 │   │   └── run_all_checks.py
 │   │
@@ -283,19 +289,34 @@ $$
 
 If a prompt has separate objects but no base, one is added and recorded as an assumption, because the scene must be one piece.
 
+### Directions
+
+Words such as "left" and "in front of" need one fixed meaning, given to every agent and used by the checks:
+
+| Word | Meaning |
+|---|---|
+| Up | +Z, with the base resting at Z = 0 |
+| Right / left | +X / -X, seen from the front |
+| In front of / behind | Towards -Y / towards +Y |
+| Left of a staircase | The left hand of a person walking up |
+| "Other side of the sofa" (prompt 8) | The lamp's position mirrored across the sofa's centre, on the axis where they were apart |
+
+Sizes the prompt does not give, such as the mug's, are chosen by the planner and listed in the report as assumptions.
+
 ### Checks
 
 | Check | How it is measured |
 |---|---|
 | Closed mesh | Watertight, consistent face direction, positive volume; every object and the scene |
 | One piece | Connected solids. A sealed cavity belongs to its outer solid; the raw surface count is also reported |
-| Size | From the mesh: 0.5 mm, or 5% for organic shapes |
+| Size | From the mesh: 0.5 mm, or 5% for organic shapes. Sizes of parts, such as one step, are measured on that part |
 | Contact | Smallest gap before joining: at most 0.1 mm |
 | Overlap | Deepest penetration for every pair: at most 0.3 mm |
 | Through-holes | Hole count per object, plus rays along the hole |
 | Printable | Fits 200 mm cube; walls at least 1.2 mm from sampled rays; organic shapes excluded |
 | Round trip | Reload `scene.stl` from disk, repeat the first two checks |
-| Counts and spacing | Extra: three mushrooms, four shelves, none touching |
+| Counts and spacing | Extra: three mushrooms, four shelves, ten steps, none touching |
+| Position | Extra: beside, in front of, left, on, enclosed, using the directions above |
 | Prompt coverage | Extra: every item in the audit exists in the plan and the scene |
 
 Hole count per closed object:
@@ -313,6 +334,7 @@ Facts that shaped these checks **[tested]**:
 - A cube's hole disappears from the count once it sits on a base, so holes are measured **per object**.
 - An arch open at the ground counts as zero holes alone, so "see through" needs a **ray test**.
 - A sealed box has two separate surfaces, so a naive check reports two bodies.
+- A correct 30 mm staircase measures 31.9 mm overall once a handrail is attached, so checking only the outer size would fail a good model. Measuring each step gave the right answer: ten steps, 5 mm high, 8 mm deep.
 
 ### Prompt 7: impossible request
 
@@ -357,6 +379,8 @@ The edit starts from the prompt 4 run. Unchanged objects are copied, never rebui
 
 **S1 is a real finding [tested].** A standard bubblewrap setup leaked a planted key through `/proc/1/environ`. Starting it with an empty environment fixed the leak.
 
+**Choosing the sandbox:** the program uses the first one that passes all probes: bubblewrap, then Docker. This matters because Ubuntu 24.04 blocks bubblewrap by default through AppArmor, so many Linux laptops will need Docker or a small AppArmor profile. The README explains both, and CI sets one up explicitly. The program never tells users to switch the protection off system-wide.
+
 **Remaining risk:** the sandbox shares the computer's kernel. A virtual machine would be stronger but too heavy for a laptop. The design note will say so.
 
 ## 8. Failures, resume and limits
@@ -365,6 +389,8 @@ The edit starts from the prompt 4 run. Unchanged objects are copied, never rebui
 - **Bad key or no credit:** stop with a clear message; resume later.
 - **Malformed AI reply:** one repair request, then a failed step.
 - **Killed process:** finished steps are kept, the interrupted one runs again. Files are written under a temporary name first, so none is half-written.
+- **Interrupted model call:** its worst-case cost is recorded before sending, so a resumed run can never spend past its limit unnoticed.
+- **Faulty object in storage:** a failed object is marked bad, so its hash can never be reused as a good copy. The `tear` fault tests this.
 - **Default limits per run:** 40 steps, 300,000 tokens, USD 0.10, and three tries per object before changing model. At a limit, the best scene is returned with a list of what still fails.
 
 ### Injected faults
@@ -436,6 +462,16 @@ $$
 
 Testing and fixing come on top, and I cannot predict that part. It is realistic today **only if an API key is available today**. Running six at once also affects the time results, so all three setups are mixed evenly and this is stated in the results. Every finished scene, in all three setups, is scored by the same checks.
 
+### Making the comparison fair
+
+| Setup | Supervisor | Specialist agents | Prompt auditor | Images |
+|---|---|---|---|---|
+| 1. Full system | Yes | Yes | Yes | Yes |
+| 2. Vision off | Yes | Yes, without the critic | Yes | No |
+| 3. Single model | No | No, `qwen/qwen3.8-27b` alone | No | Yes, through a render tool |
+
+All use the same geometry tools, checks and limits. Setup 3 gets the stronger model so that it is a real competitor. Missing objects count as failed checks in every setup; the expected items for prompts 1 to 6 are written by hand and used **only for scoring**, never shown to an agent. The table shows the average and spread of three repeats.
+
 ## 11. What only you can do
 
 | Needed | When | Why |
@@ -455,7 +491,7 @@ Testing and fixing come on top, and I cannot predict that part. It is realistic 
 |---|---|---|
 | R1 One command | `main.py` | Fresh-clone test |
 | R2 Supervisor routes, with reasons | `supervisor.py`, `run_controller.py` | Trace shows different orders |
-| R3 Vision finds, system corrects | `visual_critic.py` | Before and after images |
+| R3 Vision finds, system corrects | `visual_critic.py`, `renderer.py` | Before and after images |
 | Extra: nothing in the prompt is forgotten | `prompt_auditor.py`, `prompt_coverage.py` | `missing` fault trace |
 | R4 Only failures rebuilt | `object_store.py` | Unchanged hashes |
 | R5 Contradictions reported | `conflict_finder.py` | Prompt 7 report |
@@ -471,6 +507,7 @@ Testing and fixing come on top, and I cannot predict that part. It is realistic 
 | Input images licensed | None are used | Stated in `LICENCES.md` |
 | Ordinary laptop, no GPU | Whole design | Clean install; no GPU library |
 | Eight prompts | `run_test_prompts.py` | `runs/prompt_*` |
+| Positions: left, beside, in front | `directions.py`, `position.py` | Prompts 2, 3, 5 and 8 |
 | Three unseen prompts | `practice_prompts.yaml` | Tried on prompts not used for tuning |
 | Four injected faults | `fault_injection.py` | `runs/fault_*` |
 | Comparison: 6 × 3 × 3 | `run_comparison.py` | Table with checks passed, revision rounds, cost, time |
@@ -484,6 +521,7 @@ The design note must contain: the agent diagram, the data passed, model and tool
 | Risk | Response |
 |---|---|
 | No API key today | Finish stages 1 to 5 and the document drafts; the rest starts when the key arrives |
+| Repository grows too large | At most 200,000 triangles per scene, about 10 MB per STL. Comparison runs keep checks and traces, not every STL |
 | Animals look crude | Pose guidance, critic feedback, honest reporting |
 | Wall-thickness check gives false alarms | Calibrated on known shapes before it may reject anything |
 | Auditor misreads a prompt | Code compares, two-round limit, disagreement reported; tested on all prompts |
