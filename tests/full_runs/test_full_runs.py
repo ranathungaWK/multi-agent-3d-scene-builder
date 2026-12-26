@@ -6,9 +6,12 @@ import pytest
 
 import shapes as s
 from fakes import MUSHROOM, FakeSandbox, FakeTeam, plan_text
-from scene_builder.contracts.agent_messages import RoutingDecision
+from scene_builder.contracts.agent_messages import PlanEdit, RoutingDecision
+from scene_builder.contracts.run_state import RunState
+from scene_builder.contracts.scene_plan import ScenePlan
 from scene_builder.main import execute, start_state
 from scene_builder.orchestration.routing_rules import possible, refusal
+from scene_builder.orchestration.workshop import Workshop
 from scene_builder.settings import RunLimits, Settings
 
 CUBE_PROMPT = "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base"
@@ -279,3 +282,11 @@ def test_critic_may_use_a_group_name(tmp_path):
     summary, state, _ = go(tmp_path, "three mushrooms", team)
     assert summary["all_checks_passed"] and team.count("organic_modeller") == 2
     assert len({b.file_hash for b in state.builds.values()}) == 1, "all copies must get the correction"
+
+
+def test_a_simpler_description_keeps_the_requested_parts(tmp_path):
+    shop = Workshop(tmp_path, RunState(prompt="a bridge with three arches and a railing"), FakeSandbox())
+    shop.set_plan(ScenePlan(objects=[s.item("bridge", 90, 20, 30, description="A bridge, three arches, a railing.")]))
+    change = {"object": "bridge", "new_description": "A plain bridge with a railing."}
+    shop.change_plan(PlanEdit.model_validate({"changes": [change]}))
+    assert "arch" in shop.plan.objects[0].description

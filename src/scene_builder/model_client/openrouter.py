@@ -22,6 +22,14 @@ ATTEMPTS = 5
 TRACE = Callable[[dict[str, Any]], None]
 
 
+class EmptyAnswer(ValueError):
+    """The model answered with nothing, for example because it reached its length limit."""
+
+    def __init__(self, problem: str, reply: ModelReply) -> None:
+        super().__init__(problem)
+        self.reply = reply
+
+
 class OpenRouterClient:
     def __init__(
         self,
@@ -60,6 +68,11 @@ class OpenRouterClient:
                     self.spending.settle(0, 0)
                     raise FatalModelError(self._explain(response.status_code, error))
                 wait = _retry_after(response)
+            except EmptyAnswer as empty:  # It gave nothing, but it was paid for, so the trace shows its cost.
+                error = str(empty)
+                self._note(request, attempt, error, empty.reply)
+                self.sleep(1)
+                continue
             except (httpx.HTTPError, ValueError, KeyError, TypeError) as problem:
                 error = clean(f"{type(problem).__name__}: {problem}")[:300]
             self.spending.settle(0, 0)
@@ -85,7 +98,7 @@ class OpenRouterClient:
             "model": r.model,
             "messages": [{"role": "system", "content": r.system}, *r.history, {"role": "user", "content": content}],
             "max_tokens": r.max_output,
-            "temperature": 0.3,
+            "temperature": r.temperature,
             "usage": {"include": True},
             "reasoning": {"effort": "low"} if r.thinking else {"enabled": False},
             "provider": {
@@ -115,7 +128,8 @@ class OpenRouterClient:
             raise FatalModelError(f"asked for {request.model}, but {clean(answered)} answered")
         text = choice["message"].get("content") or ""
         if not text.strip():
-            raise ValueError(f"empty answer (finish reason: {choice.get('finish_reason')})")
+            problem = f"empty answer (finish reason: {choice.get('finish_reason')})"
+            raise EmptyAnswer(problem, ModelReply("", answered, tokens_in, tokens_out, cost, seconds))
         return ModelReply(text, answered, tokens_in, tokens_out, cost, seconds)
 
     def _note(self, r: ModelRequest, attempt: int, result: str, reply: ModelReply | None, seconds: float = 0.0) -> None:

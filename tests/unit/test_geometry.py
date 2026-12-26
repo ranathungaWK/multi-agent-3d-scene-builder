@@ -14,7 +14,7 @@ from scene_builder.contracts.check_results import failed
 from scene_builder.contracts.scene_plan import Base, Relation, ScenePlan, Size
 from scene_builder.geometry.conflict_finder import resolve
 from scene_builder.geometry.joining import join
-from scene_builder.geometry.meshes import base_plate, placed
+from scene_builder.geometry.meshes import base_plate, placed, without_crumbs
 from scene_builder.geometry.organic_mesher import build_organic
 from scene_builder.geometry.placement import PlacementProblem, solve
 from scene_builder.geometry.renderer import all_views
@@ -176,3 +176,9 @@ def test_handrail_is_added_to_the_planned_width():
     plan = resolve(ScenePlan(objects=[s.item("stairs", 30, 80, 65, features=[steps])]))
     assert plan.objects[0].size_mm.x == pytest.approx(31.9)
     assert plan.objects[0].size_mm.z == 65
+
+
+def test_only_tiny_loose_crumbs_are_removed():
+    crumb, part = s.box(1, 1, 1).translate((30, 0, 0)), s.box(8, 8, 8).translate((30, 0, 0))
+    assert without_crumbs(s.mesh(s.box(20, 20, 20) + crumb))[1] == 1
+    assert without_crumbs(s.mesh(s.box(20, 20, 20) + part))[1] == 0

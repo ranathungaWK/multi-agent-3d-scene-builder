@@ -49,3 +49,16 @@ def placed(mesh: trimesh.Trimesh, x: float, y: float, z: float, rotation_deg: fl
 
 def base_plate(width: float, depth: float, thickness: float) -> trimesh.Trimesh:
     return centred(trimesh.creation.box((width, depth, thickness)))
+
+
+def without_crumbs(mesh: trimesh.Trimesh) -> tuple[trimesh.Trimesh, int]:
+    """Removes loose bits smaller than 1% of the object. Larger loose parts are a mistake that must be corrected."""
+    parts = mesh.split(only_watertight=False)
+    total = abs(signed_volume(mesh))
+    small = [0 < signed_volume(p) < 0.01 * total for p in parts]
+    if not any(small) or all(small):
+        return mesh, 0
+    kept: trimesh.Trimesh = trimesh.util.concatenate(  # type: ignore[assignment]
+        [p for p, tiny in zip(parts, small, strict=True) if not tiny]
+    )
+    return kept, sum(small)

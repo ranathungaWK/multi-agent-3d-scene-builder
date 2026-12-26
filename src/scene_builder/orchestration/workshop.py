@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-from ..checks.prompt_coverage import coverage_problems
+from ..checks.prompt_coverage import coverage_problems, words
 from ..checks.run_all_checks import check_object, check_scene
 from ..contracts.agent_messages import AuditList, Layout, OrganicShape, PlanEdit, PositionHint
 from ..contracts.check_results import CheckResult, failed
@@ -19,7 +19,7 @@ from ..contracts.run_state import ObjectBuild, RunState, SceneResult
 from ..contracts.scene_plan import BASE, Placement, Relation, ScenePlan
 from ..geometry.conflict_finder import resolve
 from ..geometry.joining import join
-from ..geometry.meshes import base_plate, centred, placed
+from ..geometry.meshes import base_plate, centred, placed, without_crumbs
 from ..geometry.organic_mesher import build_organic
 from ..geometry.placement import PlacementProblem, solve
 from ..geometry.renderer import all_views, legend
@@ -83,7 +83,7 @@ class Workshop:
                     raise ValueError("the prompt asks for something hollow or see-through, so the opening must stay")
                 item["features"] = [f for f in item["features"] if f["kind"] != "opening"]
             if change.new_description:
-                item["description"] = change.new_description
+                item["description"] = self._keep_parts(item["description"], change.new_description)
         for new in edit.add:
             if new.name in items:
                 raise ValueError(f"'{new.name}' already exists")
@@ -107,6 +107,12 @@ class Workshop:
         data["assumptions"] += edit.assumptions
         self.state.locked = [n for n in self.state.locked if n not in moved | gone]
         return self.set_plan(ScenePlan.model_validate(data))
+
+    def _keep_parts(self, old: str, new: str) -> str:
+        """A simpler description may not forget parts that the prompt names, such as the arches of a bridge."""
+        said = set(words(f"{self.state.prompt} {self.state.edit_text or ''}"))
+        lost = [w for w in dict.fromkeys(words(old)) if w in said and w not in words(new) and len(w) > 2]
+        return f"{new} It must still have, as requested: {', '.join(lost)}." if lost else new
 
     def _resize(self, data: dict, item: dict, new: dict, axes: list[str]) -> None:
         """When editing a finished scene, sizes change relative to what was really built."""
@@ -145,10 +151,12 @@ class Workshop:
             data = self.sandbox.run(code, self.seconds)
             work = inside(self.folder, "work", "from_sandbox.stl")
             write_bytes_safely(work, data)
-            mesh = centred(read_stl(work))
+            mesh, crumbs = without_crumbs(read_stl(work))
+            mesh = centred(mesh)
         except (CodeFailed, ValueError) as error:
             return self._failed(name, code, str(error))
-        return self._finish_build(name, code, mesh)
+        note = f" ({crumbs} loose crumbs removed)" if crumbs else ""
+        return self._finish_build(name, code, mesh) + note
 
     def build_organic(self, name: str, shape: OrganicShape) -> str:
         source = shape.model_dump_json(exclude_none=True)

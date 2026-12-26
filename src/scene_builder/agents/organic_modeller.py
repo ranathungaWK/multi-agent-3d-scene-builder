@@ -10,11 +10,11 @@ from .common import ask_for
 
 
 def describe_shape(
-    client: ModelClient, model: str, item: SceneObject, last: str, problem: str, reason: str, thinking: bool
+    client: ModelClient, model: str, item: SceneObject, last: str, problem: str, reason: str, tries: int = 0
 ) -> OrganicShape:
     text = describe(item)
     if last:
         text += f"\n\nPrevious shape:\n{last}"
     if problem:
         text += f"\n\nProblem with the previous version:\n{problem}\nFix exactly this and keep everything else."
-    return ask_for(client, OrganicShape, "organic_modeller", model, text, reason, thinking=thinking, max_output=4500)
+    return ask_for(client, OrganicShape, "organic_modeller", model, text, reason, tries=tries, max_output=4500)

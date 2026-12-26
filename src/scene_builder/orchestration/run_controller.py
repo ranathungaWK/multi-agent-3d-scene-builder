@@ -163,13 +163,14 @@ class RunController:
         if build.attempts or faults:
             state.revision_rounds += 1
         model = self.models.making if build.attempts < self.limits.tries_per_object else self.models.backup
-        thinking = build.attempts >= 2 and not faults
         before = build.file_hash
         if item.method == "cad":
-            result = self.shop.build_cad(name, write_code(self.client, model, item, last, problem, d.reason, thinking))
+            result = self.shop.build_cad(
+                name, write_code(self.client, model, item, last, problem, d.reason, build.attempts)
+            )
         else:
             result = self.shop.build_organic(
-                name, describe_shape(self.client, model, item, last, problem, d.reason, thinking)
+                name, describe_shape(self.client, model, item, last, problem, d.reason, build.attempts)
             )
         if faults:
             build.critic_rounds += 1

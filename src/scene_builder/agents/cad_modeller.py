@@ -40,7 +40,7 @@ def describe(item: SceneObject) -> str:
 
 
 def write_code(
-    client: ModelClient, model: str, item: SceneObject, last_code: str, problem: str, reason: str, thinking: bool
+    client: ModelClient, model: str, item: SceneObject, last_code: str, problem: str, reason: str, tries: int = 0
 ) -> str:
     text = describe(item)
     if last_code:
@@ -55,7 +55,7 @@ def write_code(
             text=text,
             reason=reason,
             max_output=3500,
-            thinking=thinking,
+            temperature=min(0.9, 0.3 + 0.15 * tries),  # Later tries dare more, so they do not repeat a mistake.
         )
     )
     return extract_code(reply.text)

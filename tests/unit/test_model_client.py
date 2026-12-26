@@ -129,3 +129,9 @@ def test_error_messages_never_contain_the_key(monkeypatch):
     with pytest.raises(FatalModelError) as error:
         c.ask(ASK)
     assert KEY not in str(error.value) and KEY not in str(trace)
+
+
+def test_an_empty_answer_still_shows_its_cost(monkeypatch):
+    c, _, trace, _ = client(monkeypatch, [good(text="", cost=0.002), good()])
+    c.ask(ASK)
+    assert [t["cost_usd"] for t in trace] == [0.002, 0.001] and c.spending.spent_usd == pytest.approx(0.003)

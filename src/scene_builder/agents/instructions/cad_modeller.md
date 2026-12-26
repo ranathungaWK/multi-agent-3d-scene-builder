@@ -27,6 +27,7 @@ cone = Pos(0, 0, 30) * Cone(bottom_radius=10, top_radius=4, height=12)
 ring = Pos(12, 0, 10) * Rot(90, 0, 0) * Torus(major_radius=5, minor_radius=1.2)
 hole = Pos(0, 0, 10) * Cylinder(radius=5, height=60)
 lying = Pos(0, 0, 10) * Rot(0, 90, 0) * Cylinder(radius=10, height=50)
+roof = Pos(0, 20, 30) * Rot(90, 0, 0) * extrude(Polygon((-15, 0), (15, 0), (0, 12), align=None), 40)
 result = top + leg + slab - hole
 for i in range(4):
     result += Pos(10 * i - 15, 0, 5) * Box(3, 3, 10)
@@ -40,5 +41,7 @@ for i in range(n):
     result += Pos(0, (i * d + n * d) / 2, (i + 1) * h / 2) * Box(w, (n - i) * d, (i + 1) * h)
     result += Pos(-w / 2 - 0.9, (i + 0.5) * d, (i + 1) * h + rail - 2) * Box(2, d + 0.6, h + 2)
 ```
+The roof above is a triangle (points are x, z) that runs 40 mm along y, from y = 20 to y = -20. Use it for every sloped
+roof, tent or wedge. Never build a slope from steps or turned boxes.
 An arch is a box with a cylinder (axis along y) on top, both cut away together.
 Reply with one Python code block only.

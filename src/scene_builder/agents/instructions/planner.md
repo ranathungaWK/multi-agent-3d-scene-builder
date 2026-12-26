@@ -22,8 +22,8 @@ Rules:
    - opening: something you can see through, such as an arch or a hollow log. `axis` is the direction of view.
      Never use it for pots, wells, cups, boxes or anything with a floor: they are not see-through.
      An arch in a wall uses y. A hollow log is an opening along its length.
-   - steps: number of steps in `count`, with `width`, `height` and `depth` of ONE step. Total height is
-     count x height, total depth (y) is count x depth. Give `handrail_side` if there is a handrail.
+   - steps: only for a straight flight of stairs, never for spiral or curved stairs. Number of steps in
+     `count`, with `width`, `height` and `depth` of ONE step. Total height is count x height, total depth (y) is count x depth. Give `handrail_side` if there is a handrail.
    - shelves: number of shelf levels in `count`.
    Leave `features` empty if none applies. Do not list towers, legs, handles or battlements as features.
 8. `method` is "organic" for animals, people, and plants. Everything else is "cad", including logs.

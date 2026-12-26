@@ -40,7 +40,7 @@ def ask_for[Answer: Strict](
     text: str,
     reason: str,
     images: dict[str, bytes] | None = None,
-    thinking: bool = False,
+    tries: int = 0,
     max_output: int = 3000,
 ) -> Answer:
     """Asks for JSON in a fixed shape. A wrong reply gets one repair request."""
@@ -52,7 +52,7 @@ def ask_for[Answer: Strict](
         reason=reason,
         images=images or {},
         schema=strict_schema(shape),
-        thinking=thinking,
+        temperature=min(0.9, 0.3 + 0.15 * tries),
         max_output=max_output,
     )
     reply = client.ask(request)

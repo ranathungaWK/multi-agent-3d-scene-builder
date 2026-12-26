@@ -17,6 +17,7 @@ class ModelRequest:
     schema: dict[str, Any] | None = None
     max_output: int = 4000
     thinking: bool = False
+    temperature: float = 0.3
     history: list[dict[str, Any]] = field(default_factory=list)
 
 
