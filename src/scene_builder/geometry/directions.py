@@ -44,10 +44,19 @@ def relation_error(kind: str, subject: np.ndarray, target: np.ndarray, old_subje
         if old_subject is None:
             return 0.0
         old = old_subject.mean(axis=0) - t
-        axis = int(np.argmax(np.abs(old[:2])))
+        axis = side_axis(old_subject, target)
         now = (s - t)[axis] * -np.sign(old[axis] or 1.0)
         clear = (target[1][axis] - target[0][axis]) / 2
         return float(max(0.0, min(clear, abs(old[axis])) - now))
     if kind == "not_touching":
         return max(0.0, 1.0 - gap_xy(subject, target))
     raise ValueError(f"unknown relation {kind}")
+
+
+def side_axis(subject: np.ndarray, target: np.ndarray) -> int:
+    """Which way "the other side" goes: 0 is left to right, 1 is front to back.
+
+    People mean left and right, unless the thing stands straight in front of the target or behind it.
+    """
+    middle = subject.mean(axis=0)[0]
+    return 1 if target[0][0] <= middle <= target[1][0] else 0

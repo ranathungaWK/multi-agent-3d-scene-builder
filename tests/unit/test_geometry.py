@@ -13,6 +13,7 @@ from scene_builder.contracts.agent_messages import OrganicShape, PositionHint
 from scene_builder.contracts.check_results import failed
 from scene_builder.contracts.scene_plan import Base, Relation, ScenePlan, Size
 from scene_builder.geometry.conflict_finder import resolve
+from scene_builder.geometry.directions import relation_error
 from scene_builder.geometry.joining import join
 from scene_builder.geometry.meshes import base_plate, placed, without_crumbs
 from scene_builder.geometry.organic_mesher import build_organic
@@ -182,3 +183,14 @@ def test_only_tiny_loose_crumbs_are_removed():
     crumb, part = s.box(1, 1, 1).translate((30, 0, 0)), s.box(8, 8, 8).translate((30, 0, 0))
     assert without_crumbs(s.mesh(s.box(20, 20, 20) + crumb))[1] == 1
     assert without_crumbs(s.mesh(s.box(20, 20, 20) + part))[1] == 0
+
+
+@pytest.mark.parametrize(("old", "new", "right"), [
+    ((-50, -60), (50, -60), True),  # In front and to the left: the other side is the right.
+    ((-50, -60), (-50, 60), False),  # Moving it to the back left is not the other side.
+    ((5, -50), (5, 50), True),  # Straight in front: the other side is the back.
+])  # fmt: skip
+def test_the_other_side_means_what_people_mean(old, new, right):
+    sofa = np.array([[-30, -10, 0], [30, 10, 25]])
+    lamp = [np.array([[x - 5, y - 5, 0], [x + 5, y + 5, 50]]) for x, y in (new, old)]
+    assert (relation_error("opposite_side_of", lamp[0], sofa, lamp[1]) == 0) == right

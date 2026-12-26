@@ -18,6 +18,7 @@ from ..contracts.check_results import CheckResult, failed
 from ..contracts.run_state import ObjectBuild, RunState, SceneResult
 from ..contracts.scene_plan import BASE, Placement, Relation, ScenePlan
 from ..geometry.conflict_finder import resolve
+from ..geometry.directions import side_axis
 from ..geometry.joining import join
 from ..geometry.meshes import base_plate, centred, placed, without_crumbs
 from ..geometry.organic_mesher import build_organic
@@ -256,12 +257,13 @@ class Workshop:
                 self._add_relation(r, known)
         hints = [h for h in state.hints if h.object in meshes]
         old = {p.object: p for p in state.old_placements}
+        bounds = self._old_bounds()
         for r in plan.relations:  # "The other side" has one exact meaning, so code works it out.
             if r.kind == "opposite_side_of" and r.subject in old and r.target in old:
                 hints = [h for h in hints if h.object != r.subject]
-                hints.append(_mirrored(old[r.subject], old[r.target]))
+                axis = side_axis(bounds[r.subject], bounds[r.target])
+                hints.append(_mirrored(old[r.subject], old[r.target], axis))
         locked = {n: old[n] for n in self.locked() if n in old and n in meshes}
-        bounds = self._old_bounds()
         missing = [n for n in plan.names() if n not in meshes]
         try:
             state.placements = solve(plan, meshes, hints, locked, bounds)
@@ -368,8 +370,8 @@ class Workshop:
             ]
 
 
-def _mirrored(item: Placement, around: Placement) -> PositionHint:
-    """The same distance on the other side, along the direction in which the two were apart."""
+def _mirrored(item: Placement, around: Placement, axis: int) -> PositionHint:
+    """The same distance on the other side."""
     dx, dy = item.x - around.x, item.y - around.y
-    x, y = (around.x - dx, item.y) if abs(dx) >= abs(dy) else (item.x, around.y - dy)
+    x, y = (around.x - dx, item.y) if axis == 0 else (item.x, around.y - dy)
     return PositionHint(object=item.object, x=x, y=y, rotation_deg=item.rotation_deg)
