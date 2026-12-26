@@ -37,9 +37,10 @@ class LinuxSandbox(Sandbox):
         return [
             self.program, "--unshare-all", "--unshare-user", "--disable-userns", "--die-with-parent", "--new-session",
             "--uid", "65534", "--gid", "65534", "--cap-drop", "ALL", "--hostname", "sandbox",
-            *folders,
+            # The empty /tmp comes first, so that a project that lies in /tmp stays visible.
+            "--size", SPACE, "--tmpfs", "/tmp", *folders,
             "--ro-bind", str(WORKER), "/worker.py", "--proc", "/proc", "--dev", "/dev",
-            "--size", SPACE, "--tmpfs", "/tmp", "--size", SPACE, "--tmpfs", "/job", "--remount-ro", "/",
+            "--size", SPACE, "--tmpfs", "/job", "--remount-ro", "/",
             "--chdir", "/job", "--clearenv", "--setenv", "HOME", "/job", "--setenv", "PYTHONPATH", str(packages),
             "--setenv", "PYTHONDONTWRITEBYTECODE", "1", "--setenv", "OMP_NUM_THREADS", "2",
             str(python), "-s", "/worker.py",

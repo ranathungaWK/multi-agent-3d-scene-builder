@@ -22,6 +22,13 @@ ATTEMPTS = 5
 TRACE = Callable[[dict[str, Any]], None]
 
 
+def require_key() -> str:
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if not key:
+        raise FatalModelError("OPENROUTER_API_KEY is not set. Copy .env.example to .env and add your key.")
+    return key
+
+
 class EmptyAnswer(ValueError):
     """The model answered with nothing, for example because it reached its length limit."""
 
@@ -39,9 +46,7 @@ class OpenRouterClient:
         sleep: Callable[[float], None] = time.sleep,
         fail_first: int = 0,
     ) -> None:
-        self._key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-        if not self._key:
-            raise FatalModelError("OPENROUTER_API_KEY is not set. Copy .env.example to .env and add your key.")
+        self._key = require_key()
         self.spending, self.trace, self.sleep, self.fail_first = spending, trace, sleep, fail_first
         self.http = httpx.Client(transport=transport, timeout=httpx.Timeout(150, connect=15), follow_redirects=False)
 

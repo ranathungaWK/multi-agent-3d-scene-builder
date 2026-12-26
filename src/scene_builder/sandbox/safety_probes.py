@@ -88,5 +88,5 @@ def choose_sandbox() -> Sandbox:
             reasons.append(f"- {error}")
     raise SandboxUnavailable(
         "No safe sandbox was found, so AI-written code will not be run.\n" + "\n".join(reasons) + "\n"
-        "Install bubblewrap (Linux) or Docker (macOS, Windows). See 'Sandbox' in README.md."
+        "README.md, step 4, explains how to set up bubblewrap (Linux) or Docker (macOS, Windows)."
     )

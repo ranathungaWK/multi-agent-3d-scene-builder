@@ -11,7 +11,7 @@ from typing import Any
 
 from .contracts.run_state import RunState
 from .model_client.client_interface import ModelClient, ModelError
-from .model_client.openrouter import OpenRouterClient
+from .model_client.openrouter import OpenRouterClient, require_key
 from .model_client.secret_filter import clean, clean_all
 from .model_client.spending import Spending
 from .orchestration.fault_injection import FAULTS
@@ -61,6 +61,9 @@ def execute(
     say: Any = print,
 ) -> dict[str, Any]:
     """Runs or resumes one scene and saves all results. The client can be replaced for offline tests."""
+    if client is None:
+        require_key()
+    sandbox = sandbox or choose_sandbox()  # Both are tested before anything is written.
     folder.mkdir(parents=True, exist_ok=True)
     journal = RunJournal(folder / "journal.sqlite")
     trace = trace_writer(folder / "trace.jsonl", clean_all)
@@ -70,7 +73,7 @@ def execute(
         first = 2 if state.fault == "api" and not state.fault_done else 0
         state.fault_done = state.fault_done or bool(first)
         client = OpenRouterClient(spending, trace, fail_first=first)
-    shop = Workshop(folder, state, sandbox or choose_sandbox(), settings.sandbox_seconds)
+    shop = Workshop(folder, state, sandbox, settings.sandbox_seconds)
     if state.edit_of:
         for name, digest in state.old_files.items():
             if not shop.store.path(digest).exists():
@@ -159,7 +162,7 @@ def main(arguments: list[str] | None = None) -> int:
         return _show(folder, execute(folder, state, settings))
     except (ModelError, SandboxUnavailable, ValueError, OSError) as error:
         print(f"Error: {clean(str(error))}", file=sys.stderr)
-        if isinstance(error, ModelError) and a.command in ("run", "resume") and "folder" in locals():
+        if isinstance(error, ModelError) and state is not None and state.steps:
             print(f"Progress is saved. Continue with: scene-builder resume {folder.name}", file=sys.stderr)
         return 2
 

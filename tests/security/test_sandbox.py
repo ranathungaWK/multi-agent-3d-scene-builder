@@ -1,7 +1,9 @@
 """Attacks that must fail (S1 to S6), run against every sandbox available on this computer."""
 
 import os
+import shutil
 import struct
+import sys
 
 import pytest
 
@@ -151,3 +153,9 @@ def test_hostile_stl_files_are_refused(tmp_path):
         bad.write_bytes(data)
         with pytest.raises(UnsafeFile):
             read_stl(bad)
+
+
+@pytest.mark.skipif(sys.platform != "linux" or not shutil.which("bwrap"), reason="needs bubblewrap")
+def test_a_project_inside_tmp_stays_visible():
+    command = LinuxSandbox().command()
+    assert command.index("/tmp") < command.index("--ro-bind"), "the empty /tmp would hide the program"
