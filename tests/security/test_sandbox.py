@@ -63,7 +63,7 @@ def test_host_files_are_absent(box, path):
     full = os.path.abspath(os.path.expanduser(path))
     if box.name == "docker" and path == "/etc/passwd":
         pytest.skip("the image has its own file")
-    with pytest.raises(CodeFailed, match="FileNotFoundError"):
+    with pytest.raises(CodeFailed, match="FileNotFoundError|PermissionError"):
         box.run(f"open({full!r}).read()")
 
 

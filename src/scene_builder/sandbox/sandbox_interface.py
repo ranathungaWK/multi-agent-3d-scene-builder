@@ -56,11 +56,11 @@ class Sandbox(ABC):
 
         def kill() -> None:
             late.set()
-            self.stop()
-            try:
+            try:  # Disconnect first: a box that is still sending data cannot be stopped.
                 os.killpg(process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+            self.stop()
 
         timer = threading.Timer(seconds, kill)
         timer.start()

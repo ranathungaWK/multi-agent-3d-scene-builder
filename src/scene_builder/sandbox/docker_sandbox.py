@@ -50,7 +50,10 @@ class DockerSandbox(Sandbox):
 
     def stop(self) -> None:
         if self.container:
-            self._quiet("kill", self.container)
+            subprocess.Popen(  # noqa: S603 - not waited for, because the container may already be gone
+                [self.program, "rm", "--force", self.container],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=self.environment(), start_new_session=True,
+            )  # fmt: skip
 
 
 def build_image() -> int:
