@@ -178,3 +178,9 @@ def test_two_crossing_holes_are_accepted():
 
 def test_a_blocked_crossing_hole_is_found():
     assert "through_holes" in {r.check for r in failed(crossing_block(blocked=True))}
+
+
+def test_open_edges_are_located():
+    torn = s.mesh(s.box(20, 20, 20))
+    torn.update_faces(np.arange(len(torn.faces)) > 0)
+    assert "Bad edges are near x" in check_closed_mesh(torn, "cube").advice

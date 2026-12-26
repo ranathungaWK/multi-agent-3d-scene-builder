@@ -45,5 +45,10 @@ for i in range(n):
 ```
 The roof above is a triangle (points are x, z) that runs 40 mm along y, from y = 20 to y = -20. Use it for every sloped
 roof, tent or wedge. Never build a slope from steps or turned boxes.
-An arch is a box with a cylinder (axis along y) on top, both cut away together.
+Turning a cylinder: `Rot(90, 0, 0)` lays it along y (front to back), `Rot(0, 90, 0)` lays it along x (left to right).
+An arch in a wall seen from the front is a box with a cylinder laid along y at its upper edge, both cut away together:
+```python
+wall -= Pos(0, 0, 8) * Box(16, 99, 16) + Pos(0, 0, 16) * Rot(90, 0, 0) * Cylinder(radius=8, height=99)
+```
+A handle is a ring or a bracket whose middle lies on the OUTER wall, so that most of it sticks out to the side.
 Reply with one Python code block only.

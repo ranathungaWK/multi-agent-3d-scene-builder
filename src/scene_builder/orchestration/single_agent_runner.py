@@ -31,9 +31,10 @@ class SingleAgentRunner(RunController):
     """Reuses saving, limits and tools from the full system, but one model decides and does everything."""
 
     history: list[dict]
+    failures: int
 
     def run(self) -> RunState:
-        self.history = []
+        self.history, self.failures = [], 0
         self.system = (
             instructions("single_agent")
             .replace("{PLANNER}", instructions("planner"))
@@ -65,13 +66,17 @@ class SingleAgentRunner(RunController):
         request = ModelRequest(
             agent="single_agent", model=self.models.making, system=self.system, text=message, images=images,
             reason="next step", schema=strict_schema(SingleAction), max_output=5000, history=self.history[-14:],
+            temperature=min(0.9, 0.3 + 0.15 * self.failures),  # As in the full system.
         )  # fmt: skip
         reply = self.client.ask(request)
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": reply.text}]
         images = {}
+        self.failures += 1
         try:
             action = parse(SingleAction, reply.text)
             result, images = self._do(action)
+            if " failed: " not in result:
+                self.failures = 0
         except (ValueError, KeyError, BadReply) as error:
             action, result = None, f"That did not work: {short(error)}"
         name, target = (action.action, action.target) if action else ("invalid", None)

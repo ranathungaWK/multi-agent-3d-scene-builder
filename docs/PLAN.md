@@ -1,6 +1,14 @@
 # Multi-agent 3D scene builder: one-day implementation plan
 
-**Status:** version 4 (full review against the assignment), for review. No project code written yet.
+**Status:** built. This is the plan as approved. What changed while building:
+
+- **Sandbox:** the box has no writable folder of ours at all. Code goes in and the STL comes out through pipes, and a system-call filter was added. The Docker image is based on Ubuntu, because the slim Python image lacks graphics libraries.
+- **Prompt coverage:** it now also finds objects that nobody asked for, after a test scene contained three invented mushrooms.
+- **Shared tools:** `orchestration/workshop.py` holds the operations that all three setups use.
+- **Results page:** `reporting/results_page.py` writes `report.html`, a page that shows the model, the checks and the steps.
+- **Long thinking of the models was turned off:** it was about as successful as short answers and cost over four times as much.
+- **Recorded replies:** the tests use a pretend AI team (`tests/fakes.py`) instead of a folder of recordings.
+
 **Build day:** 26 December 2026
 **Submission deadline:** 29 December 2026, 23:59 IST
 
@@ -174,6 +182,7 @@ multi-agent-3d-scene-builder/
 │   │
 │   ├── orchestration/            WHO WORKS NEXT
 │   │   ├── run_controller.py     Main loop of the full system
+│   │   ├── workshop.py           Tools that all setups share: build, assemble, draw
 │   │   ├── routing_rules.py      Refuses impossible choices
 │   │   ├── run_limits.py         Stops at step, token or cost limits
 │   │   ├── best_scene.py         Remembers the best result so far
@@ -235,23 +244,26 @@ multi-agent-3d-scene-builder/
 │   │
 │   └── reporting/                SHOWS THE PROOF
 │       ├── trace.py              Every model call
-│       └── report.py             Checks, assumptions, conflicts
+│       ├── report.py             Checks, assumptions, conflicts
+│       └── results_page.py       The page report.html with a 3D view
 │
 ├── tests/                        ALL RUN OFFLINE
 │   ├── unit/                     Each module alone
 │   ├── security/                 Attacks that must fail
-│   ├── full_runs/                Whole runs with recorded replies
-│   ├── resume/                   Kill and continue
-│   └── recordings/               Saved model replies
+│   ├── full_runs/                Whole runs with a pretend AI team
+│   └── resume/                   Kill and continue
 │
 ├── scripts/
 │   ├── run_test_prompts.py       All eight prompts
 │   ├── run_injected_faults.py    All four faults
 │   ├── run_comparison.py         54 runs and the results table
+│   ├── check_code.sh             All offline checks and tests
+│   ├── list_licences.py          Licences of the installed packages
 │   └── check_submission.py       Confirms nothing is missing
 │
 ├── examples/
 │   ├── test_prompts.yaml         The eight given prompts
+│   ├── expected_items.yaml       Hand-written scoring list for the comparison
 │   └── practice_prompts.yaml     Our own "unseen" prompts
 │
 ├── runs/                         SUBMITTED RESULTS

@@ -130,7 +130,8 @@ def test_critic_fault_leads_to_a_rebuild(tmp_path):
     )
     summary, state, _ = go(tmp_path, CUBE_PROMPT, team)
     assert summary["all_checks_passed"] and team.count("cad_modeller") == 2 and team.count("visual_critic") == 2
-    assert "edges look odd" in [r for r in team.requests if r.agent == "cad_modeller"][-1].text
+    retry = [r for r in team.requests if r.agent == "cad_modeller"][-1]
+    assert "edges look odd" in retry.text and len(retry.images) >= 4, "the modeller must see its own object"
 
 
 def test_a_wrong_critic_cannot_ruin_a_good_object(tmp_path):

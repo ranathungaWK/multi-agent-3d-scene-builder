@@ -101,6 +101,8 @@ def _show(folder: Path, summary: dict[str, Any]) -> int:
           f"{summary['checks_passed']} of {summary['checks_total']} checks")  # fmt: skip
     for line in summary["still_failing"]:
         print(f"  still failing: {line}")
+    for line in summary["visual_remarks"]:
+        print(f"  the critic still sees: {line}")
     print(f"Cost ${summary['cost_usd']:.4f}, {summary['model_calls']} model calls, {summary['seconds']:.0f} seconds")
     print(f"Scene:  {folder / 'scene.stl'}\nReport: {folder / 'report.html'}")
     return 0 if good else 1

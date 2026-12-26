@@ -8,6 +8,12 @@ from ..contracts.scene_plan import SceneObject
 from ..model_client.client_interface import ModelClient, ModelRequest
 from .common import instructions
 
+LOOK = """
+
+The images show what your previous code REALLY produced. The complaint is about these images, so do not trust the
+comments in the code. First compare the images with the description: a part may be missing, hidden inside another part
+or turned the wrong way. Then write code that visibly looks different in the place that was criticised."""
+
 
 def describe(item: SceneObject) -> str:
     """The part of the plan one modeller needs, in plain words."""
@@ -40,13 +46,22 @@ def describe(item: SceneObject) -> str:
 
 
 def write_code(
-    client: ModelClient, model: str, item: SceneObject, last_code: str, problem: str, reason: str, tries: int = 0
+    client: ModelClient,
+    model: str,
+    item: SceneObject,
+    last_code: str,
+    problem: str,
+    reason: str,
+    tries: int = 0,
+    images: dict[str, bytes] | None = None,
 ) -> str:
     text = describe(item)
     if last_code:
         text += f"\n\nPrevious code:\n```python\n{last_code}\n```"
     if problem:
         text += f"\n\nProblem with the previous version:\n{problem}\nFix exactly this and keep everything else."
+    if images:
+        text += LOOK
     reply = client.ask(
         ModelRequest(
             agent="cad_modeller",
@@ -54,6 +69,7 @@ def write_code(
             system=instructions("cad_modeller"),
             text=text,
             reason=reason,
+            images=images or {},
             max_output=3500,
             temperature=min(0.9, 0.3 + 0.15 * tries),  # Later tries dare more, so they do not repeat a mistake.
         )

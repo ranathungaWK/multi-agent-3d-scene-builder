@@ -164,14 +164,14 @@ class RunController:
             state.revision_rounds += 1
         model = self.models.making if build.attempts < self.limits.tries_per_object else self.models.backup
         before = build.file_hash
+        tries = build.attempts + 2 * build.critic_rounds
+        images = self.shop.images_of(name) if faults else None  # The modeller sees what the critic complained about.
         if item.method == "cad":
-            result = self.shop.build_cad(
-                name, write_code(self.client, model, item, last, problem, d.reason, build.attempts)
-            )
+            code = write_code(self.client, model, item, last, problem, d.reason, tries, images)
+            result = self.shop.build_cad(name, code)
         else:
-            result = self.shop.build_organic(
-                name, describe_shape(self.client, model, item, last, problem, d.reason, build.attempts)
-            )
+            shape = describe_shape(self.client, model, item, last, problem, d.reason, tries, images)
+            result = self.shop.build_organic(name, shape)
         if faults:
             build.critic_rounds += 1
             if build.file_hash != before or build.critic_rounds >= self.limits.critic_rounds:
@@ -198,7 +198,7 @@ class RunController:
     def _criticise(self, d: RoutingDecision) -> str:
         state = self.state
         assert state.scene
-        notes = "\n".join([c.change for c in self.shop.plan.conflicts] + self._measured_edits())
+        notes = "\n".join([c.change for c in self.shop.plan.conflicts] + self._measured())
         report = inspect(
             self.client,
             self.models.making,
@@ -241,9 +241,19 @@ class RunController:
                 return o.name
         return said
 
-    def _measured_edits(self) -> list[str]:
-        """An edited scene has no "before" image, so the critic gets the measured change."""
+    def _measured(self) -> list[str]:
+        """What code already knows. An edited scene has no "before" image, so the critic also gets the changes."""
         notes = []
+        if self.state.scene and not failed(self.state.scene.checks):
+            notes.append("Measured by code: nothing floats, and objects that must not touch have a clear gap.")
+        before = {p.object: p for p in self.state.old_placements}
+        for p in self.state.placements:
+            old = before.get(p.object)
+            if old and abs(old.x - p.x) + abs(old.y - p.y) > 1:
+                notes.append(
+                    f"Measured by code: {p.object} was at x {old.x:.0f}, y {old.y:.0f} "
+                    f"and is now at x {p.x:.0f}, y {p.y:.0f}."
+                )
         for name, digest in self.state.old_files.items():
             build = self.state.builds.get(name)
             if build and build.status == "built" and build.file_hash != digest:

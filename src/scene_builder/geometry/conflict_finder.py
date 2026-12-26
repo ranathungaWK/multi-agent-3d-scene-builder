@@ -44,6 +44,7 @@ def tidy(plan: ScenePlan) -> ScenePlan:
 def resolve(plan: ScenePlan) -> ScenePlan:
     """Returns a plan that can be built, with every change recorded as a conflict."""
     plan = tidy(plan)
+    noted, plan.conflicts = plan.conflicts, []
     for o in plan.objects:
         if o.inside and o.inside != BASE:
             _fit_inside(plan, o.name, o.inside)
@@ -51,6 +52,10 @@ def resolve(plan: ScenePlan) -> ScenePlan:
         _fit_holes(plan, o.name)
     _fit_base(plan)
     _fit_printer(plan)
+    empty = ("", "none", "n/a", "null")
+    kept = [c for c in noted if c.change.strip().lower().rstrip(".") not in empty]
+    same = {c.problem for c in kept}
+    plan.conflicts = kept + [c for c in plan.conflicts if c.problem not in same]
     return plan
 
 

@@ -318,6 +318,12 @@ class Workshop:
             out[view] = inside(self.folder, "images", name).read_bytes()
         return out
 
+    def images_of(self, name: str) -> dict[str, bytes]:
+        """Pictures of one object alone, for the modeller that has to correct it."""
+        mesh = self.store.get(self.state.builds[name].file_hash)
+        views = all_views(mesh, {name: mesh}, [])
+        return {f"your object, {view.replace('_', ' ')}": png for view, png in views.items()}
+
     def labels(self) -> str:
         return legend(([BASE] if self.plan.base else []) + [p.object for p in self.state.placements])
 

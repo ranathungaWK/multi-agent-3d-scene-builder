@@ -31,6 +31,7 @@ from scene_builder.model_client.spending import Spending
 from scene_builder.settings import Models, load_env_file
 
 SETUPS = {"full": "Full system", "no_vision": "No vision model", "single": "One model, no supervisor"}
+NOTE = "Measured by code: nothing floats, and objects that must not touch have a clear gap."
 OUT = Path("comparison")
 WORK = OUT / "work"
 KEPT = OUT / "runs"
@@ -100,7 +101,7 @@ def judge(folder: Path, text: str) -> int | None:
     images = {p.stem[9:]: p.read_bytes() for p in last}
     labels = legend((["base"] if plan.base else []) + plan.names())
     try:
-        report = inspect(client, Models().making, text, images, labels, "", "score the finished scene")
+        report = inspect(client, Models().making, text, images, labels, NOTE, "score the finished scene")
     except (ModelError, BadReply):
         return None
     return sum(f.severity == "major" for f in report.faults)

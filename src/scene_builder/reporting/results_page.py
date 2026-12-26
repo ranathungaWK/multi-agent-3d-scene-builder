@@ -73,6 +73,7 @@ def write_page(
         f"</span> <small>{_e(summary['stop_reason'])}</small>",
         "@FACTS@": "".join(f"<div><b>{_e(a)}</b><span>{_e(b)}</span></div>" for a, b in facts),
         "@NOTES@": _list("What still fails", summary["still_failing"])
+        + _list("Visual remarks that were not corrected", [f"{f.object}: {f.problem}" for f in state.reported_faults])
         + _list("Contradictions in the prompt", conflicts)
         + _list("Assumptions", state.plan.assumptions if state.plan else []),
         "@CHECKS@": _table(["Result", "Check", "Applied to", "Measured", "Needs"], check_rows),
