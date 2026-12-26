@@ -102,6 +102,7 @@ class ScenePlan(Strict):
     relations: list[Relation] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
     conflicts: list[Conflict] = Field(default_factory=list)
+    edit_numbers: list[float] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def names_must_match(self) -> ScenePlan:

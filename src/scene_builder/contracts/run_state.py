@@ -51,6 +51,11 @@ class RunState(BaseModel):
     fault_done: bool = False
     locked: list[str] = Field(default_factory=list)
 
+    old_plan: ScenePlan | None = None
+    old_placements: list[Placement] = Field(default_factory=list)
+    old_sources: dict[str, str] = Field(default_factory=dict)
+    old_files: dict[str, str] = Field(default_factory=dict)
+
     plan: ScenePlan | None = None
     planner_feedback: str = ""
     planner_calls: int = 0
@@ -62,6 +67,7 @@ class RunState(BaseModel):
     scene_version: int = 0
     best: SceneResult | None = None
     problem: str = ""
+    placement_failures: int = 0
 
     critic_version: int = -1
     critic_rounds: int = 0

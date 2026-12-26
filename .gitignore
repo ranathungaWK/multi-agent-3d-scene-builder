@@ -10,3 +10,8 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Working files of a run (the results next to them are kept)
+runs/*/store/
+runs/*/work/
+comparison/work/

@@ -47,6 +47,7 @@ ignore = ["S101", "S603", "S607", "S311"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
 "src/scene_builder/sandbox/**" = ["S108", "B027"]
+"src/scene_builder/reporting/results_page.py" = ["E501"]
 
 [tool.mypy]
 files = ["src"]
@@ -68,8 +69,8 @@ type = "layers"
 layers = [
     "scene_builder.main",
     "scene_builder.orchestration",
-    "scene_builder.agents",
-    "scene_builder.reporting | scene_builder.model_client | scene_builder.storage | scene_builder.sandbox | scene_builder.checks",
+    "scene_builder.agents | scene_builder.reporting",
+    "scene_builder.model_client | scene_builder.storage | scene_builder.sandbox | scene_builder.checks",
     "scene_builder.geometry",
     "scene_builder.contracts",
 ]

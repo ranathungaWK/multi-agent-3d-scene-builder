@@ -51,7 +51,7 @@ def _alike(a: list[str], b: list[str]) -> bool:
 
 
 def numbers_in(plan: ScenePlan) -> list[float]:
-    values: list[float] = []
+    values: list[float] = list(plan.edit_numbers)
     for o in plan.objects:
         values += o.size_mm.as_list()
         for f in o.features:

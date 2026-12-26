@@ -1,0 +1,60 @@
+"""The CAD modeller: writes build123d code for one exact, hard-edged object."""
+
+from __future__ import annotations
+
+import re
+
+from ..contracts.scene_plan import SceneObject
+from ..model_client.client_interface import ModelClient, ModelRequest
+from .common import instructions
+
+
+def describe(item: SceneObject) -> str:
+    """The part of the plan one modeller needs, in plain words."""
+    s = item.size_mm
+    lines = [
+        f"Object: {item.name.replace('_', ' ')}",
+        f"Description: {item.description}",
+        f"Outer size: x = {s.x:g}, y = {s.y:g}, z = {s.z:g} mm",
+    ]
+    if item.stated_axes:
+        lines.append(f"Exact sizes (within 0.5 mm): {', '.join(item.stated_axes)}")
+    if item.cavity_mm:
+        c = item.cavity_mm
+        lines.append(
+            f"It is a closed hollow box. The empty space inside is exactly {c.x:g} x {c.y:g} x {c.z:g} mm, centred, "
+            "with walls on all six sides and no opening."
+        )
+    for f in item.features:
+        size = ", ".join(f"{k} {v:g} mm" for k, v in f.model_dump().items() if isinstance(v, float))
+        side = f", handrail on the {f.handrail_side}" if f.handrail_side else ""
+        lines.append(f"Must have: {f.count} x {f.kind} along the {f.axis} axis{': ' + size if size else ''}{side}")
+    return "\n".join(lines)
+
+
+def write_code(
+    client: ModelClient, model: str, item: SceneObject, last_code: str, problem: str, reason: str, thinking: bool
+) -> str:
+    text = describe(item)
+    if last_code:
+        text += f"\n\nPrevious code:\n```python\n{last_code}\n```"
+    if problem:
+        text += f"\n\nProblem with the previous version:\n{problem}\nFix exactly this and keep everything else."
+    reply = client.ask(
+        ModelRequest(
+            agent="cad_modeller",
+            model=model,
+            system=instructions("cad_modeller"),
+            text=text,
+            reason=reason,
+            max_output=3500,
+            thinking=thinking,
+        )
+    )
+    return extract_code(reply.text)
+
+
+def extract_code(text: str) -> str:
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, flags=re.S)
+    return (blocks[-1] if blocks else text).strip()[:20_000]
