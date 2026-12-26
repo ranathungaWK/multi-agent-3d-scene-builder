@@ -1,0 +1,70 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 80.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "table",
+      "group": "table",
+      "method": "cad",
+      "description": "A round table with a flat circular top and a single central cylindrical pedestal leg that reaches the ground. The top is a thin disc, the leg is a sturdy column about a quarter of the top diameter, and a small foot ring at the bottom keeps it stable.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 40.0
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mug",
+      "group": "mug",
+      "method": "cad",
+      "description": "A small cylindrical mug with a hollow interior, a flat floor and a C-shaped handle on its side. The handle is a curved bracket that sticks out clearly from the wall. The mug is open at the top.",
+      "size_mm": {
+        "x": 16.0,
+        "y": 16.0,
+        "z": 18.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": "table",
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "cat",
+      "group": "cat",
+      "method": "organic",
+      "description": "A cat sitting upright beside the table, facing the front. It has a rounded body, an upright chest, a head with two pointed ears, a short muzzle, a tail curled around its front paws, and four folded legs. The pose is a classic sitting cat with the rump low and the head held high.",
+      "size_mm": {
+        "x": 24.0,
+        "y": 30.0,
+        "z": 34.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "mug is 16 mm across and 18 mm high",
+    "cat is 24 mm wide, 30 mm deep and 34 mm high",
+    "base is 4 mm thick"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

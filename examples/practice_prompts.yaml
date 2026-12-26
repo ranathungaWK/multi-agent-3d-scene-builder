@@ -10,3 +10,9 @@
 - {id: 202, name: unseen_robot, text: "A robot 60 mm high holding nothing, standing on a 50 × 50 mm base, with a turtle in front of it"}
 - {id: 203, name: unseen_pipe_block, text: "A 60 × 30 × 30 mm block with a 12 mm hole through its length and a 6 mm hole from top to bottom near one end"}
 - {id: 204, name: unseen_campsite, text: "A campsite with a tent, a campfire, two logs to sit on and a bear behind the tent"}
+# 301 to 305 were written after the code was frozen and run once. Nothing was changed because of them.
+- {id: 301, name: new_playground, text: "A playground with a slide, a seesaw and a duck next to the slide, on a 140 × 100 mm base"}
+- {id: 302, name: new_bracket, text: "An L-shaped bracket 50 mm wide, 40 mm deep and 40 mm high, 5 mm thick, with two 5 mm holes through the upright part"}
+- {id: 303, name: new_breakfast, text: "A tray 100 × 70 mm with a teapot, a cup and a banana on it"}
+- {id: 304, name: new_impossible, text: "A solid 30 mm cube with a 35 mm round hole through it from front to back"}
+- {id: 305, name: new_harbour, text: "A small sailing boat 80 mm long beside a pier, with a seal sitting on the pier"}

@@ -1,0 +1,45 @@
+{
+  "base": {
+    "width": 100.0,
+    "depth": 100.0,
+    "thickness": 6.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "staircase",
+      "group": "staircase",
+      "method": "cad",
+      "description": "A straight flight of ten steps climbing towards the back (+Y). Each step is 30 mm wide, 5 mm high and 8 mm deep, stacked so the top of step i sits 5 mm above the one before it. A handrail stands on the left (-X) side outside the steps, made of two vertical posts and a sloped top rail that rises from the bottom step to just above the top step. The whole staircase is one connected solid.",
+      "size_mm": {
+        "x": 34.0,
+        "y": 80.0,
+        "z": 65.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "steps",
+          "count": 10,
+          "axis": "y",
+          "diameter": null,
+          "width": 30.0,
+          "depth": 8.0,
+          "height": 5.0,
+          "handrail_side": "left"
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Handrail height above the top step set to 12 mm.",
+    "Handrail posts and rail are 2 mm thick.",
+    "Base plate 100 x 100 x 6 mm chosen to hold the staircase."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

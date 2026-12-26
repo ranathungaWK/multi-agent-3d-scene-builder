@@ -1,0 +1,43 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "castle_gatehouse",
+      "group": "castle_gatehouse",
+      "method": "cad",
+      "description": "A castle gatehouse consisting of a central wall section with battlements along the top edge and two round towers flanking it on either side. The central wall has a semicircular arch opening that can be seen through from front to back. The two round towers are cylindrical, taller than the connecting wall, and project forward beyond the wall face. Battlements (crenellations) run along the top of the wall and around the tops of both towers.",
+      "size_mm": {
+        "x": 100.0,
+        "y": 35.0,
+        "z": 70.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "y",
+          "diameter": 20.0,
+          "width": 20.0,
+          "depth": 35.0,
+          "height": 30.0,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Overall width x = 100 mm chosen so two round towers (each ~30 mm diameter) fit on either side of a ~40 mm wide wall section",
+    "Depth y = 35 mm chosen for tower diameter and wall thickness",
+    "Height z = 70 mm chosen so towers rise well above the wall (~50 mm wall height, ~70 mm tower height)",
+    "Tower diameter ~30 mm each",
+    "Arch opening ~20 mm wide and ~30 mm tall with semicircular top",
+    "Battlement merlons approximately 6 mm wide with 6 mm gaps, 8 mm tall"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

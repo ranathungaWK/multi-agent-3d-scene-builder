@@ -1,0 +1,131 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 120.0,
+    "thickness": 6.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "rabbit",
+      "group": "rabbit",
+      "method": "organic",
+      "description": "A small rabbit sitting upright, facing the front. It has a rounded body, two long ears standing up, a short muzzle, four legs and a small fluffy tail at the back. The ears stick up well above the head and the tail pokes out behind the body.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 40.0,
+        "z": 45.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "log",
+      "group": "log",
+      "method": "cad",
+      "description": "A hollow log lying on its side, with its length running left to right. It is a thick-walled tube with a round opening at each end, so it is see-through along its length. The outer surface is smooth and the tube is sturdy.",
+      "size_mm": {
+        "x": 50.0,
+        "y": 24.0,
+        "z": 24.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "x",
+          "diameter": 16.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_1",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A mushroom with a thick, slightly tapered stem and a wide, flat cap on top. The cap is at least twice as wide as the stem and sits level on it.",
+      "size_mm": {
+        "x": 18.0,
+        "y": 18.0,
+        "z": 22.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_2",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A mushroom with a thick, slightly tapered stem and a wide, flat cap on top. The cap is at least twice as wide as the stem and sits level on it.",
+      "size_mm": {
+        "x": 18.0,
+        "y": 18.0,
+        "z": 22.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_3",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A mushroom with a thick, slightly tapered stem and a wide, flat cap on top. The cap is at least twice as wide as the stem and sits level on it.",
+      "size_mm": {
+        "x": 18.0,
+        "y": 18.0,
+        "z": 22.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "rabbit",
+      "kind": "beside",
+      "target": "log"
+    },
+    {
+      "subject": "mushroom_1",
+      "kind": "in_front_of",
+      "target": "rabbit"
+    },
+    {
+      "subject": "mushroom_2",
+      "kind": "in_front_of",
+      "target": "log"
+    },
+    {
+      "subject": "mushroom_3",
+      "kind": "in_front_of",
+      "target": "log"
+    }
+  ],
+  "assumptions": [
+    "Rabbit is 30 x 40 x 45 mm",
+    "Log is 50 mm long and 24 mm in diameter with a 16 mm bore",
+    "Each mushroom is 18 mm wide and 22 mm tall",
+    "Base is 120 x 120 x 6 mm"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

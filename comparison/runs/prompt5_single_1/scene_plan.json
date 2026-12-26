@@ -1,0 +1,110 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 120.0,
+    "thickness": 4.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "rabbit",
+      "group": "rabbit",
+      "method": "organic",
+      "description": "A small sitting rabbit facing the front (-Y). It has a rounded body with a low rump at the back and an upright chest in front, two straight front legs, folded back legs as flattened shapes at the sides, a head above the chest with a short muzzle, two long ears sticking up and slightly back, and a small round tail at the back. The ears and tail clearly stick out beyond the body.",
+      "size_mm": {
+        "x": 24.0,
+        "y": 30.0,
+        "z": 34.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "log",
+      "group": "log",
+      "method": "cad",
+      "description": "A hollow log lying on its side with its length running left to right (x axis). It is a cylinder with a round cross-section and a straight through-hole drilled along its length, so it is see-through from the side. The outer wall is at least 3 mm thick and the ends are flat rings.",
+      "size_mm": {
+        "x": 50.0,
+        "y": 24.0,
+        "z": 24.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "x",
+          "diameter": 16.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_1",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A small mushroom with a thick, short stem that is at least half its height and a flat, wide cap on top that is at least twice as wide as the stem. The cap is a flattened ellipsoid and the stem is a rounded rod.",
+      "size_mm": {
+        "x": 14.0,
+        "y": 14.0,
+        "z": 16.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_2",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A small mushroom with a thick, short stem that is at least half its height and a flat, wide cap on top that is at least twice as wide as the stem. The cap is a flattened ellipsoid and the stem is a rounded rod.",
+      "size_mm": {
+        "x": 14.0,
+        "y": 14.0,
+        "z": 16.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_3",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A small mushroom with a thick, short stem that is at least half its height and a flat, wide cap on top that is at least twice as wide as the stem. The cap is a flattened ellipsoid and the stem is a rounded rod.",
+      "size_mm": {
+        "x": 14.0,
+        "y": 14.0,
+        "z": 16.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "base 120 x 120 x 4 mm",
+    "rabbit 24 x 30 x 34 mm",
+    "log 50 x 24 x 24 mm with a 16 mm through-hole along x",
+    "each mushroom 14 x 14 x 16 mm"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

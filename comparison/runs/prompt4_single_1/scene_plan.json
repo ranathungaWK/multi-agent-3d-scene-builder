@@ -1,0 +1,125 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 120.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "sofa",
+      "group": "sofa",
+      "method": "cad",
+      "description": "A rectangular sofa with a flat seat, a backrest along the back (+Y side), and two armrests on the left and right sides. The backrest is taller than the seat and armrests. The seat is a wide flat platform, and the armrests are short vertical blocks on each end.",
+      "size_mm": {
+        "x": 50.0,
+        "y": 25.0,
+        "z": 20.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "coffee_table",
+      "group": "coffee_table",
+      "method": "cad",
+      "description": "A simple rectangular coffee table with a flat top surface and four short legs at the corners. The top is a thin horizontal slab and the legs are small vertical posts.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 20.0,
+        "z": 12.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "floor_lamp",
+      "group": "floor_lamp",
+      "method": "cad",
+      "description": "A tall floor lamp with a small round base, a thin vertical pole, and a cone-shaped lampshade on top. The pole is slender and the shade is a truncated cone wider at the bottom.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 45.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "bookshelf",
+      "group": "bookshelf",
+      "method": "cad",
+      "description": "A tall rectangular bookshelf with four horizontal shelves (five levels: bottom, three dividers, and top). The front (-Y side) is open so the shelves are visible. Two vertical side panels and a back panel enclose the shelves.",
+      "size_mm": {
+        "x": 35.0,
+        "y": 15.0,
+        "z": 40.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "shelves",
+          "count": 4,
+          "axis": "z",
+          "diameter": null,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "coffee_table"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "floor_lamp",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    }
+  ],
+  "assumptions": [
+    "Sofa is 50x25x20 mm",
+    "Coffee table is 30x20x12 mm",
+    "Floor lamp is 12x12x45 mm",
+    "Bookshelf is 35x15x40 mm with 4 shelves"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

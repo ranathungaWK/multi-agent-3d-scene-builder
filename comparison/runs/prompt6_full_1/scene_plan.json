@@ -1,0 +1,46 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "castle_gatehouse",
+      "group": "castle_gatehouse",
+      "method": "cad",
+      "description": "A castle gatehouse built as one solid body. A central wall block 50 mm wide (X), 20 mm deep (Y), and 40 mm tall (Z) sits at the base. Two cylindrical round towers, each 20 mm in diameter, are centred on the outer ends of the wall so that they overlap the wall by 1 mm along their inner faces, ensuring a single connected solid. The towers rise to 55 mm tall. Battlements (alternating merlons and crenels) are cut into the top edge of the wall and around the top rim of each tower. A rectangular arch opening, 18 mm wide and 25 mm tall, runs through the centre of the wall from front (-Y) to back (+Y), allowing passage. All parts are fused into one closed manifold solid. All walls and structural elements are at least 1.5 mm thick.",
+      "size_mm": {
+        "x": 90.0,
+        "y": 20.0,
+        "z": 55.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "y",
+          "diameter": 18.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Overall width chosen as 90 mm to fit two 20 mm towers plus a 50 mm wall section",
+    "Wall height chosen as 40 mm; towers rise to 55 mm so they are visibly taller",
+    "Wall depth (y) chosen as 20 mm for structural stability",
+    "Tower diameter chosen as 20 mm",
+    "Arch opening diameter chosen as 18 mm to leave sturdy walls on either side",
+    "Towers overlap the wall by 1 mm to guarantee a watertight single solid instead of merely touching.",
+    "Battlements are modelled as cuts into the existing solid rather than separate additive pieces, avoiding non-manifold edges.",
+    "Changed the arch from semicircular to rectangular to simplify geometry and ensure wall thickness constraints are met.",
+    "Ensured all remaining walls and battlements are at least 1.5 mm thick."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

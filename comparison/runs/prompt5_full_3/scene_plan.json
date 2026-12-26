@@ -1,0 +1,111 @@
+{
+  "base": {
+    "width": 139.0,
+    "depth": 159.0,
+    "thickness": 3.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "rabbit",
+      "group": "rabbit",
+      "method": "organic",
+      "description": "A rabbit sitting upright on its hind legs with a plump rounded body. It has two long ears pointing upward, a small round head with a tiny nose, and short front paws tucked against its chest. A fluffy round tail is visible at the rear.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 25.0,
+        "z": 40.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "hollow_log",
+      "group": "hollow_log",
+      "method": "cad",
+      "description": "A cylindrical log lying horizontally along the Y axis with a hollow bore running through its length. The outer surface has subtle bark-like ridges. The open ends are clearly visible from the front and back.",
+      "size_mm": {
+        "x": 25.0,
+        "y": 50.0,
+        "z": 25.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "y",
+          "diameter": 15.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_1",
+      "group": "mushrooms",
+      "method": "organic",
+      "description": "A classic toadstool mushroom with a rounded domed cap sitting atop a slender cylindrical stem. The cap is wider than the stem and slightly flared at the edges.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 18.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_2",
+      "group": "mushrooms",
+      "method": "organic",
+      "description": "A classic toadstool mushroom with a rounded domed cap sitting atop a slender cylindrical stem. The cap is wider than the stem and slightly flared at the edges.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 18.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_3",
+      "group": "mushrooms",
+      "method": "organic",
+      "description": "A classic toadstool mushroom with a rounded domed cap sitting atop a slender cylindrical stem. The cap is wider than the stem and slightly flared at the edges.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 18.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Rabbit sized approximately 30 x 25 x 40 mm (sitting upright)",
+    "Hollow log sized approximately 25 mm diameter, 50 mm long, with a 15 mm bore",
+    "Each mushroom sized approximately 12 mm cap diameter, 18 mm tall",
+    "No base specified in request",
+    "A thin base was added, because separate objects must form one piece."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

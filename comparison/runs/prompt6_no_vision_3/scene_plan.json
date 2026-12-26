@@ -1,0 +1,48 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "castle_gatehouse",
+      "group": "castle_gatehouse",
+      "method": "cad",
+      "description": "A castle gatehouse modelled as a single solid. The base is a rectangular wall block 80 mm wide (X), 30 mm deep (Y), 50 mm tall (Z). Two cylindrical towers, 22 mm diameter and 70 mm tall, are centred on the left and right ends of the wall block so that each tower overlaps the wall block by at least 5 mm in X and shares the same Y centre, ensuring a solid union. A semicircular arch opening (20 mm wide, 28 mm tall, running through the full 30 mm depth along Y) is subtracted from the centre of the wall block. Battlements are formed by subtracting small rectangular notches (5 mm wide, 5 mm deep, 5 mm tall) at regular intervals along the top edge of the wall block between the two towers. The tower tops are left as flat cylinders (no battlements on towers to keep geometry simple). All parts are fused into one watertight solid before any subtractions.",
+      "size_mm": {
+        "x": 80.0,
+        "y": 30.0,
+        "z": 70.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "y",
+          "diameter": 20.0,
+          "width": 20.0,
+          "depth": 30.0,
+          "height": 28.0,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Overall width (x) chosen as 80 mm to fit two towers and a central wall section",
+    "Overall depth (y) chosen as 30 mm for a sturdy gatehouse",
+    "Overall height (z) chosen as 70 mm with towers taller than the central wall",
+    "Each round tower diameter approximately 25 mm",
+    "Central wall section width approximately 30 mm between towers",
+    "Arch opening width 20 mm, height 28 mm, semicircular top",
+    "Battlement merlons approximately 5 mm wide and 6 mm tall with 4 mm gaps",
+    "Wall thickness at least 4 mm for printability",
+    "Battlements are simplified to notches on the wall top only (not on towers) to reduce geometric complexity and avoid non-manifold edges at tower-wall junctions.",
+    "Towers overlap the wall block by 5 mm in X to guarantee a clean boolean union.",
+    "Arch opening remains a through-hole along Y as originally specified."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

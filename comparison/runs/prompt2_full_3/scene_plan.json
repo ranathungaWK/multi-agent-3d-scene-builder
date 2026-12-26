@@ -1,0 +1,69 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 80.0,
+    "thickness": 3.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "table",
+      "group": "table",
+      "method": "cad",
+      "description": "A round table with a circular top 60 mm in diameter and a single central pedestal leg. The top is a flat disc about 4 mm thick, supported by a tapered cylindrical column rising from a round foot on the base. The total height from base to top surface is 40 mm.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 40.0
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mug",
+      "group": "mug",
+      "method": "cad",
+      "description": "A cylindrical mug with a curved handle on one side. The body is a hollow cylinder open at the top, about 20 mm in diameter and 25 mm tall, with walls at least 2 mm thick. The handle is a small loop attached to the side, projecting outward.",
+      "size_mm": {
+        "x": 20.0,
+        "y": 20.0,
+        "z": 25.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": "table",
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "cat",
+      "group": "cat",
+      "method": "organic",
+      "description": "A cat sitting upright beside the table. The cat has a rounded body in a seated pose with a curved tail wrapping around one side, a head with pointed ears on top, and four visible front paws. The overall shape is compact and recognizable as a sitting cat.",
+      "size_mm": {
+        "x": 35.0,
+        "y": 15.0,
+        "z": 30.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Mug is approximately 20 mm diameter and 25 mm tall",
+    "Cat is approximately 35 mm long, 15 mm wide, and 30 mm tall in a sitting pose"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

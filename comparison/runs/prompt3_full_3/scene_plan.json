@@ -1,0 +1,39 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "staircase",
+      "group": "staircase",
+      "method": "cad",
+      "description": "A straight flight of ten steps climbing towards the back (+Y). Each step is a rectangular block 30 mm wide, 5 mm high, and 8 mm deep, stacked so each step is set back 8 mm from the one below. A handrail runs along the left side (-X), consisting of a horizontal rail bar about 20 mm above the step nosings, supported by thin vertical posts rising from each step.",
+      "size_mm": {
+        "x": 31.9,
+        "y": 80.0,
+        "z": 65.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "steps",
+          "count": 10,
+          "axis": "z",
+          "diameter": null,
+          "width": 30.0,
+          "depth": 8.0,
+          "height": 5.0,
+          "handrail_side": "left"
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Total staircase height is 50 mm (10 \u00d7 5 mm) and total depth is 80 mm (10 \u00d7 8 mm)",
+    "Handrail is approximately 20 mm tall above the step nosings, supported by thin posts at each step"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

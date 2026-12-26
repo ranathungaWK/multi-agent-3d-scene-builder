@@ -1,0 +1,40 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "staircase",
+      "group": "staircase",
+      "method": "cad",
+      "description": "A straight staircase climbing towards +Y with ten evenly spaced steps. Each step is a solid rectangular block. A handrail runs along the left side (-X), consisting of a horizontal rail bar supported by several vertical posts attached to the outer edge of each step.",
+      "size_mm": {
+        "x": 31.9,
+        "y": 80.0,
+        "z": 65.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "steps",
+          "count": 10,
+          "axis": "y",
+          "diameter": null,
+          "width": 30.0,
+          "depth": 8.0,
+          "height": 5.0,
+          "handrail_side": "left"
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Total height (z) is 50 mm (10 steps \u00d7 5 mm).",
+    "Total depth (y) is 80 mm (10 steps \u00d7 8 mm).",
+    "Handrail height above steps and post thickness chosen for sturdiness."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

@@ -1,0 +1,75 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 80.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "table",
+      "group": "table",
+      "method": "cad",
+      "description": "A round table with a flat circular top 60 mm in diameter and a single central cylindrical column. The top is a 4 mm thick disc. The column is 10 mm in diameter and rises from the base to the underside of the top. The whole table is 40 mm high.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 40.0
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mug",
+      "group": "mug",
+      "method": "cad",
+      "description": "A small cylindrical mug with a flat bottom, straight walls and a C-shaped handle on its side. The mug is 18 mm in diameter and 20 mm high, with a 2 mm thick wall and a 2 mm floor. The handle is a ring 6 mm in outer diameter that sticks out from the side of the mug.",
+      "size_mm": {
+        "x": 18.0,
+        "y": 18.0,
+        "z": 20.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": "table",
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "cat",
+      "group": "cat",
+      "method": "organic",
+      "description": "A small cat sitting upright, facing the front. It has a rounded body with a low rump at the back and an upright chest in front. Two straight front legs stand on the ground. The head is above the chest, slightly forward, with two pointed ears that stick up and out. A short tail curls around the side of the body. The cat is about 30 mm long, 20 mm wide and 35 mm high.",
+      "size_mm": {
+        "x": 20.0,
+        "y": 30.0,
+        "z": 35.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "mug",
+      "kind": "not_touching",
+      "target": "cat"
+    }
+  ],
+  "assumptions": [
+    "mug is 18 mm diameter and 20 mm high",
+    "cat is 30 mm long, 20 mm wide and 35 mm high"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

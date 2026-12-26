@@ -1,0 +1,16 @@
+{
+  "prompt": 2,
+  "setup": "no_vision",
+  "repeat": 2,
+  "passed": 37,
+  "total": 37,
+  "share": 1.0,
+  "correct": true,
+  "problems": [],
+  "visual_faults": 1,
+  "revision_rounds": 6,
+  "cost_usd": 0.011016,
+  "seconds": 102.6,
+  "model_calls": 34,
+  "stop_reason": "all checks passed"
+}

@@ -1,0 +1,126 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 120.0,
+    "thickness": 3.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "sofa",
+      "group": "sofa",
+      "method": "cad",
+      "description": "A three-seat sofa with a rectangular seat cushion block, a tall backrest rising from the rear edge, two armrests on either side, and four short stubby legs. The backrest is about half the total height. The seat is slightly inset between the armrests.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 25.0,
+        "z": 22.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "coffee_table",
+      "group": "coffee_table",
+      "method": "cad",
+      "description": "A rectangular coffee table with a flat tabletop slab and four straight legs, one at each corner. The tabletop is thin relative to the leg height. Simple and sturdy construction with legs at least 3 mm thick.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 18.0,
+        "z": 14.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "floor_lamp",
+      "group": "floor_lamp",
+      "method": "cad",
+      "description": "A tall floor lamp with a round base disc, a slender vertical pole rising from the centre of the base, and an inverted cone or truncated cone shade at the top. The pole is at least 3 mm in diameter. The shade is wider than the pole and tapers downward.",
+      "size_mm": {
+        "x": 14.0,
+        "y": 14.0,
+        "z": 55.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "bookshelf",
+      "group": "bookshelf",
+      "method": "cad",
+      "description": "A rectangular open-front bookshelf with two vertical side panels, a top panel, a bottom panel, and three internal horizontal shelf panels creating four shelf levels. The back panel is solid. All walls and shelves are at least 2 mm thick.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 12.0,
+        "z": 45.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "shelves",
+          "count": 4,
+          "axis": "z",
+          "diameter": null,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "coffee_table"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "floor_lamp",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    }
+  ],
+  "assumptions": [
+    "Sofa size chosen as 60 x 25 x 22 mm to be the largest piece of furniture.",
+    "Coffee table size chosen as 30 x 18 x 14 mm, roughly half the sofa footprint and lower than the seat.",
+    "Floor lamp size chosen as 14 mm diameter base with 55 mm total height, tall and slender.",
+    "Bookshelf size chosen as 30 x 12 x 45 mm, tall and narrow with four shelf levels.",
+    "Base thickness set to 3 mm as a standard print bed layer."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

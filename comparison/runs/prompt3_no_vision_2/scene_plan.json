@@ -1,0 +1,40 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "staircase",
+      "group": "staircase",
+      "method": "cad",
+      "description": "A straight flight of ten rectangular steps climbing from front (-Y) to back (+Y). Each step is a solid block; the staircase has a flat back face. A handrail runs along the left side (-X), consisting of a horizontal rail bar at the top connected to the steps by vertical posts at each step.",
+      "size_mm": {
+        "x": 36.0,
+        "y": 80.0,
+        "z": 65.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "steps",
+          "count": 10,
+          "axis": "y",
+          "diameter": null,
+          "width": 30.0,
+          "depth": 8.0,
+          "height": 5.0,
+          "handrail_side": "left"
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Handrail height chosen as 20 mm above the step treads for a sturdy printable rail.",
+    "Handrail post thickness chosen as 3 mm diameter.",
+    "Handrail rail bar thickness chosen as 3 mm."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

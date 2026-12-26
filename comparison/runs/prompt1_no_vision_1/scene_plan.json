@@ -1,0 +1,47 @@
+{
+  "base": {
+    "width": 40.0,
+    "depth": 40.0,
+    "thickness": 3.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "cube",
+      "group": "cube",
+      "method": "cad",
+      "description": "A solid cube with a cylindrical hole drilled straight through from the top face to the bottom face. The hole is centred on the cube.",
+      "size_mm": {
+        "x": 20.0,
+        "y": 20.0,
+        "z": 20.0
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [
+        {
+          "kind": "hole",
+          "count": 1,
+          "axis": "z",
+          "diameter": 10.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Base thickness chosen as 3 mm (not stated in request)."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

@@ -11,7 +11,8 @@ beforehand. Never show the API key.
 | 1:45 | `scene.stl` in another viewer or a slicer | "It is one clean STL, ready to print." |
 | 2:00 | `runs/fault_float/report.html`, table "What the agents did" | "Here I lifted the mug by 5 millimetres on purpose. The contact check measures the gap, the supervisor sends the scene back to the assembler, and nothing is modelled again." |
 | 2:35 | `runs/fault_missing/report.html` | "Here one mushroom was deleted, also from the plan. Only the prompt auditor can notice, because it reads nothing but the original prompt." |
-| 3:05 | `runs/prompt_7_ball_in_box/report.html`, contradictions and the cut-open image | "A 50 millimetre ball cannot fit in a 40 millimetre box. The program explains it, compares two solutions and builds the closest one." |
+| 2:55 | `docs/images/critic_correction.png` | "The vision model saw that the mug had no handle. The modeller got the pictures, and added a small one." |
+| 3:10 | `runs/prompt_7_ball_in_box/report.html`, contradictions and the cut-open image | "A 50 millimetre ball cannot fit in a 40 millimetre box. The program explains it, compares two solutions and builds the closest one." |
 | 3:35 | `docs/SECURITY.md`, then `uv run scene-builder check-sandbox` | "Code written by a model runs in a box without network, files or secrets. The box is attacked before every run. If it is not safe, nothing runs." |
-| 4:05 | `docs/COMPARISON.md` | Read the main result in your own words. Say clearly whether the extra agents were worth it. |
+| 4:05 | `docs/COMPARISON.md` | "I compared the team with one model that has the same tools. On these prompts the extra agents were not worth it: both passed 18 of 18, and one model was faster. The checks also have a limit: all nine gatehouses pass, but only five look right." |
 | 4:40 | `docs/DESIGN_NOTE.md`, last section | "This is what still fails, and what I would do next." |

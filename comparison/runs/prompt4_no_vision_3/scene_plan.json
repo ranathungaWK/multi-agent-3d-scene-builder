@@ -1,0 +1,125 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 120.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "sofa",
+      "group": "sofa",
+      "method": "cad",
+      "description": "A three-seat sofa with a rectangular seat cushion, a tall backrest along the rear edge, and two armrests on either side. The seat sits on four short blocky legs. The backrest rises well above the seat level and the armrests are slightly lower than the backrest.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 25.0,
+        "z": 22.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "coffee_table",
+      "group": "coffee_table",
+      "method": "cad",
+      "description": "A low rectangular coffee table with a flat tabletop supported by four straight cylindrical legs at the corners. The tabletop is thin relative to its span. The legs are simple cylinders reaching from the tabletop down to the base.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 18.0,
+        "z": 14.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "floor_lamp",
+      "group": "floor_lamp",
+      "method": "cad",
+      "description": "A floor lamp consisting of a wide circular base plate, a tall slender vertical pole rising from the centre of the base, and a conical or tapered lampshade at the top. The shade is wider than the pole and flares outward at the bottom.",
+      "size_mm": {
+        "x": 14.0,
+        "y": 14.0,
+        "z": 55.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "bookshelf",
+      "group": "bookshelf",
+      "method": "cad",
+      "description": "A tall narrow bookshelf with two vertical side panels, a top panel, a bottom panel, and four evenly spaced horizontal shelf boards between them. The back has a thin back panel. Each shelf level creates an open compartment for books.",
+      "size_mm": {
+        "x": 25.0,
+        "y": 12.0,
+        "z": 50.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "shelves",
+          "count": 4,
+          "axis": "z",
+          "diameter": null,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "coffee_table"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "floor_lamp",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    }
+  ],
+  "assumptions": [
+    "Sofa size chosen as 60 x 25 x 22 mm to fit proportionally in the scene",
+    "Coffee table size chosen as 30 x 18 x 14 mm",
+    "Floor lamp size chosen as 14 x 14 x 55 mm (tall and slender)",
+    "Bookshelf size chosen as 25 x 12 x 50 mm"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

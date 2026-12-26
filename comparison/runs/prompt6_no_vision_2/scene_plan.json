@@ -1,0 +1,47 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "castle_gatehouse",
+      "group": "castle_gatehouse",
+      "method": "cad",
+      "description": "A castle gatehouse built as a single solid. A rectangular wall block 90 mm wide (X), 35 mm deep (Y), 50 mm tall (Z) sits on the base. Two solid cylinders, each 25 mm diameter and 70 mm tall, are centred at the left and right ends of the wall, overlapping the wall block by 5 mm on each side so they merge into one solid. A semicircular arch opening (24 mm wide, 30 mm tall, running through the full 35 mm depth along Y) is cut through the centre of the wall block. Battlements (crenellations) are modelled as a row of rectangular notches cut into the top edge of the wall block only (not the towers), each notch 6 mm wide, 6 mm deep, spaced 6 mm apart.",
+      "size_mm": {
+        "x": 90.0,
+        "y": 35.0,
+        "z": 70.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "y",
+          "diameter": 24.0,
+          "width": 24.0,
+          "depth": 35.0,
+          "height": 30.0,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Overall width (x) chosen as 90 mm to fit two round towers plus central wall",
+    "Overall depth (y) chosen as 35 mm for wall thickness and tower diameter",
+    "Overall height (z) chosen as 70 mm with towers rising above the battlemented wall",
+    "Arch opening: 24 mm wide, 30 mm tall (semicircular top), passing through full depth",
+    "Each round tower has a diameter of about 25 mm and rises to the full 70 mm height",
+    "Central wall between towers is about 40 mm wide with battlements on top reaching about 50 mm height",
+    "The wall block and towers are merged with 5 mm overlap to ensure a watertight single solid.",
+    "Battlements are cut into the wall top only, not the tower tops, to keep geometry simple.",
+    "The arch opening is retained as requested (user said 'an arch you can see through').",
+    "Cylinder diameter 25 mm chosen so two towers plus wall fit within 90 mm width with overlap."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

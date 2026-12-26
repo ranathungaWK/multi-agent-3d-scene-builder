@@ -1,0 +1,69 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 80.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "table",
+      "group": "table",
+      "method": "cad",
+      "description": "A round table with a flat circular top and a single central cylindrical leg. The top is a thin disc, and the leg is a sturdy cylinder that reaches the ground. The table stands on its leg.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 40.0
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mug",
+      "group": "mug",
+      "method": "cad",
+      "description": "A cylindrical mug with a handle on one side. The mug is a hollow cylinder with a floor and an opening on top. The handle is a small ring that sticks out from the side of the mug.",
+      "size_mm": {
+        "x": 20.0,
+        "y": 20.0,
+        "z": 25.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": "table",
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "cat",
+      "group": "cat",
+      "method": "organic",
+      "description": "A cat sitting upright with its front legs straight and its back legs folded. The cat has a rounded body, a head with pointed ears, and a tail curled around its front. The cat faces the front.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 30.0,
+        "z": 35.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Mug is 20 mm across and 25 mm high",
+    "Cat is 30 mm wide, 30 mm deep, and 35 mm high"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

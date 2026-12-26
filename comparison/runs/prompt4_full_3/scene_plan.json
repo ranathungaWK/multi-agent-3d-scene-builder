@@ -1,0 +1,125 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 120.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "sofa",
+      "group": "sofa",
+      "method": "cad",
+      "description": "A three-seat sofa with a rectangular seat cushion resting on four short block legs. It has a tall back panel rising behind the seat and two armrests on either side. The overall form is boxy and sturdy.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 25.0,
+        "z": 30.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "coffee_table",
+      "group": "coffee_table",
+      "method": "cad",
+      "description": "A low rectangular coffee table with a flat tabletop supported by four straight square legs at the corners. The tabletop is thin relative to its span. Simple and clean-lined.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 18.0,
+        "z": 15.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "floor_lamp",
+      "group": "floor_lamp",
+      "method": "cad",
+      "description": "A tall floor lamp consisting of a small circular base disc, a slender vertical pole rising from it, and a conical or cylindrical shade at the top. The pole is thin but at least 3 mm thick for printability. The shade is wider than the pole.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 55.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "bookshelf",
+      "group": "bookshelf",
+      "method": "cad",
+      "description": "A tall narrow bookshelf with two vertical side panels, a top panel, a bottom panel, and a back panel. Four evenly spaced horizontal shelf boards divide the interior into five compartments. All walls are at least 2 mm thick.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 12.0,
+        "z": 50.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "shelves",
+          "count": 4,
+          "axis": "z",
+          "diameter": null,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "coffee_table"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "floor_lamp",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    }
+  ],
+  "assumptions": [
+    "Sofa sized 60 x 25 x 30 mm (width x depth x height)",
+    "Coffee table sized 30 x 18 x 15 mm",
+    "Floor lamp sized 12 x 12 x 55 mm (shade diameter across, full height)",
+    "Bookshelf sized 30 x 12 x 50 mm"
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}
