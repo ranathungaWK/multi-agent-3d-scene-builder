@@ -1,6 +1,6 @@
 [project]
 name = "scene-builder"
-version = "0.1.0"
+version = "1.0.0"
 description = "Turns a text prompt into one clean, checked 3D scene (STL) with a team of Qwen agents"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
