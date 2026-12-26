@@ -33,7 +33,8 @@ def describe(item: SceneObject) -> str:
             lines.append(
                 f"Every step is a full {f.width:g} mm wide, measured WITHOUT the handrail. The handrail is extra and "
                 f"makes the whole object {s.x:g} mm wide. It ends about 15 mm above the top step. "
-                "This is more important than the description."
+                f"Copy the stairs pattern from your rules exactly, with n, w, h, d, rail = {f.count}, {f.width:g}, "
+                f"{f.height or 5:g}, {f.depth or 8:g}, 15. This is more important than the description."
             )
     return "\n".join(lines)
 

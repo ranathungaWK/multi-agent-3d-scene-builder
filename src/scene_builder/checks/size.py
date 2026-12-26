@@ -115,5 +115,21 @@ def check_steps(mesh: trimesh.Trimesh, name: str, f: Feature) -> list[CheckResul
     ):
         if want is not None:
             worst = float(values[np.argmax(np.abs(values - want))])
-            results.append(_result(name, what, worst, want, HARD_MM))
+            results.append(_result(name, what, worst, want, HARD_MM, _step_advice(what, want, values, heights)))
     return results
+
+
+def _step_advice(what: str, want: float, values: np.ndarray, heights: np.ndarray) -> str:
+    """Says why the steps are wrong, not only that they are."""
+    if what == "step height" and np.abs(values[1:] - want).max(initial=0) <= HARD_MM and values[0] > want:
+        return (
+            f"The steps are {want:g} mm apart, but the first one is {values[0]:.1f} mm above the lowest point of the "
+            f"object. Some part, probably the handrail, reaches {values[0] - want:.1f} mm below the floor. Cut it off."
+        )
+    if what == "step width" and values.min() < want - HARD_MM:
+        return (
+            f"Something stands on the treads and leaves only {values.min():.1f} mm of {want:g} mm free. The handrail "
+            "must stand completely beside the steps, not on them."
+        )
+    tops = ", ".join(f"{h:.1f}" for h in heights[1:])
+    return f"Every {what} must be {want:g} mm. Measured heights of the treads: {tops}."

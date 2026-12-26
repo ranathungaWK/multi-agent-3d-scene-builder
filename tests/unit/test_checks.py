@@ -166,8 +166,8 @@ def test_a_plate_can_be_an_object():
 
 def crossing_block(blocked: bool) -> list:
     along = m.Manifold.cylinder(100, 6, 6, 64).translate((0, 0, -50)).rotate((0, 90, 0)).translate((0, 0, 15))
-    down = m.Manifold.cylinder(100, 3, 3, 64).translate((-20, 0, 15 if blocked else -50))
-    solid = s.mesh(s.box(60, 30, 30) - along - down)
+    down = m.Manifold.cylinder(100, 3, 3, 64).translate((-20, 0, 18 if blocked else -50))
+    solid = s.mesh(s.box(60, 30, 30).translate((0, 0, 15)) - along - down)
     holes = [{"kind": "hole", "axis": "x", "diameter": 12}, {"kind": "hole", "axis": "z", "diameter": 6}]
     return check_object(solid, s.item("block", 60, 30, 30, features=holes))
 
