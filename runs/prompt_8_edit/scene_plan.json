@@ -1,0 +1,137 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 120.0,
+    "thickness": 3.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "sofa",
+      "group": "sofa",
+      "method": "cad",
+      "description": "A three-seat sofa with a long rectangular seat cushion, a tall backrest rising from the rear edge, and two armrests on either side. The seat is a solid block with a slightly raised cushion area. The backrest is about twice the height of the seat and the armrests are slightly taller than the seat surface.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 25.0,
+        "z": 25.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "coffee_table",
+      "group": "coffee_table",
+      "method": "cad",
+      "description": "A rectangular coffee table with a flat tabletop and four straight legs at the corners. The tabletop is a thin slab and the legs are simple rectangular posts connecting the tabletop to the base. The overall shape is low and wide.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 18.0,
+        "z": 12.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "floor_lamp",
+      "group": "floor_lamp",
+      "method": "cad",
+      "description": "A tall floor lamp with a narrow circular base, a thin vertical pole rising from the centre, and a conical or cylindrical lampshade at the top. The pole is at least 3 mm in diameter for sturdiness. The shade is wider than the pole and sits at the very top.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 50.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "bookshelf",
+      "group": "bookshelf",
+      "method": "cad",
+      "description": "A tall rectangular bookshelf with four horizontal shelves evenly spaced inside a frame. The shelves are flat boards supported by two side panels, a top panel, and a back panel. The front is open so the shelves are visible from the front.",
+      "size_mm": {
+        "x": 25.0,
+        "y": 10.0,
+        "z": 55.0
+      },
+      "stated_axes": [
+        "z"
+      ],
+      "features": [
+        {
+          "kind": "shelves",
+          "count": 4,
+          "axis": "z",
+          "diameter": null,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "coffee_table"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "sofa",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "floor_lamp"
+    },
+    {
+      "subject": "coffee_table",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "floor_lamp",
+      "kind": "not_touching",
+      "target": "bookshelf"
+    },
+    {
+      "subject": "floor_lamp",
+      "kind": "opposite_side_of",
+      "target": "sofa"
+    }
+  ],
+  "assumptions": [
+    "Sofa sized at 60 x 25 x 25 mm to be the largest piece of furniture.",
+    "Coffee table sized at 30 x 18 x 12 mm, low and wide.",
+    "Floor lamp sized at 12 x 12 x 50 mm, tall and narrow.",
+    "Bookshelf sized at 25 x 10 x 45 mm, tall and narrow.",
+    "Base thickness assumed at 3 mm.",
+    "The bookshelf was 45 mm tall; 10 mm taller makes it 55 mm.",
+    "The floor lamp is placed on the opposite side of the sofa relative to its current position."
+  ],
+  "conflicts": [],
+  "edit_numbers": [
+    10.0
+  ]
+}

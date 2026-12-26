@@ -1,0 +1,81 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "ball",
+      "group": "ball",
+      "method": "cad",
+      "description": "A solid sphere with a smooth surface. Diameter is 50 mm.",
+      "size_mm": {
+        "x": 37.4,
+        "y": 37.4,
+        "z": 37.4
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": "box",
+      "cavity_mm": null
+    },
+    {
+      "name": "box",
+      "group": "box",
+      "method": "cad",
+      "description": "A closed rectangular box with six solid walls and no opening or lid gap. The interior cavity must be large enough to fully enclose the ball. Wall thickness at least 2 mm.",
+      "size_mm": {
+        "x": 40.0,
+        "y": 40.0,
+        "z": 40.0
+      },
+      "stated_axes": [
+        "x"
+      ],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": {
+        "x": 37.6,
+        "y": 37.6,
+        "z": 37.6
+      }
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Box y and z sizes chosen as 40 mm each (only x width was stated).",
+    "Ball group has one instance."
+  ],
+  "conflicts": [
+    {
+      "problem": "The ball (50 mm diameter) cannot fit inside the box (40 mm wide), since 50 > 40. The request states both sizes explicitly.",
+      "change": "none",
+      "rejected_option": "none",
+      "original_numbers": [
+        50.0,
+        40.0
+      ],
+      "objects": [
+        "ball",
+        "box"
+      ]
+    },
+    {
+      "problem": "ball is 50 mm but must fit inside box, which is 40 mm wide with walls of at least 1.2 mm.",
+      "change": "ball was reduced from 50 mm to 37.4 mm (25.2% smaller).",
+      "rejected_option": "Enlarging box to 52.6 mm would have been a 31.5% change.",
+      "original_numbers": [
+        50.0,
+        40.0
+      ],
+      "objects": [
+        "ball",
+        "box"
+      ]
+    }
+  ],
+  "edit_numbers": []
+}

@@ -1,0 +1,133 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 120.0,
+    "thickness": 4.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "rabbit",
+      "group": "rabbit",
+      "method": "organic",
+      "description": "A rabbit sitting upright on its hind legs, facing the front (-Y). It has a rounded body, two long upright ears, a small round tail at the back, and short front paws tucked near its chest. The overall silhouette is compact and sturdy for printing.",
+      "size_mm": {
+        "x": 30.0,
+        "y": 25.0,
+        "z": 40.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "hollow_log",
+      "group": "hollow_log",
+      "method": "cad",
+      "description": "A cylindrical log lying horizontally along the X axis, with a circular hollow opening running through its length. The outer diameter is roughly 20 mm and the wall thickness is about 3 mm, giving a visible bore. The ends are flat and the surface has subtle bark-like ridges.",
+      "size_mm": {
+        "x": 50.0,
+        "y": 20.0,
+        "z": 20.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "x",
+          "diameter": 14.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_1",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A small mushroom with a rounded cap sitting atop a short, thick stem. The cap is wider than the stem and slightly domed. The stem tapers slightly toward the base for stability.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 15.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_2",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A small mushroom with a rounded cap sitting atop a short, thick stem. The cap is wider than the stem and slightly domed. The stem tapers slightly toward the base for stability.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 15.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_3",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A small mushroom with a rounded cap sitting atop a short, thick stem. The cap is wider than the stem and slightly domed. The stem tapers slightly toward the base for stability.",
+      "size_mm": {
+        "x": 12.0,
+        "y": 12.0,
+        "z": 15.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [
+    {
+      "subject": "rabbit",
+      "kind": "beside",
+      "target": "hollow_log"
+    },
+    {
+      "subject": "mushroom_1",
+      "kind": "in_front_of",
+      "target": "rabbit"
+    },
+    {
+      "subject": "mushroom_2",
+      "kind": "in_front_of",
+      "target": "rabbit"
+    },
+    {
+      "subject": "mushroom_3",
+      "kind": "in_front_of",
+      "target": "rabbit"
+    }
+  ],
+  "assumptions": [
+    "Rabbit size chosen as 30 x 25 x 40 mm.",
+    "Hollow log outer size chosen as 50 x 20 x 20 mm with a 14 mm diameter bore.",
+    "Each mushroom size chosen as 12 x 12 x 15 mm.",
+    "Base size chosen as 150 x 120 x 4 mm to fit all objects with at least 4 mm spacing.",
+    "mushroom_3 is an identical copy of mushroom_1 and mushroom_2 (same group, description, size, and method).",
+    "mushroom_3 is placed in front of the rabbit alongside the other two mushrooms, consistent with the existing relations."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

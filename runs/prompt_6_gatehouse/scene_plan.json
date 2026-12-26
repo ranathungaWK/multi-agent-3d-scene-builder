@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "objects": [
+    {
+      "name": "castle_gatehouse",
+      "group": "castle_gatehouse",
+      "method": "cad",
+      "description": "A rectangular gatehouse wall approximately 70 mm wide (x), 25 mm deep (y) and 50 mm tall (z), with battlements (crenellations) along the top edge of the wall. Two round towers, each about 22 mm in diameter and 65 mm tall, are attached at the left (-X) and right (+X) ends of the wall, rising above it. A semicircular arch opening is cut through the centre of the wall, allowing a view from front to back. The towers have conical roofs on top.",
+      "size_mm": {
+        "x": 94.0,
+        "y": 25.0,
+        "z": 65.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "y",
+          "diameter": 20.0,
+          "width": 20.0,
+          "depth": 25.0,
+          "height": 30.0,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Wall width chosen as 70 mm to leave room for two 22 mm towers on each end, total x ~94 mm.",
+    "Wall depth chosen as 25 mm so the arch tunnel is printable.",
+    "Wall height chosen as 50 mm; towers rise to 65 mm total including conical roof.",
+    "Arch opening: 20 mm wide, 30 mm tall (semicircular top), cut through the full wall depth."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

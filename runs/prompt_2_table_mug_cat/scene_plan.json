@@ -1,0 +1,71 @@
+{
+  "base": {
+    "width": 120.0,
+    "depth": 80.0,
+    "thickness": 4.0,
+    "stated": true
+  },
+  "objects": [
+    {
+      "name": "round_table",
+      "group": "round_table",
+      "method": "cad",
+      "description": "A round table with a circular tabletop 60 mm in diameter and 4 mm thick, supported by a single central pedestal column 12 mm in diameter. The total height from base to tabletop surface is 40 mm. The pedestal flares slightly at the bottom into a round foot 30 mm in diameter for stability.",
+      "size_mm": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 40.0
+      },
+      "stated_axes": [
+        "x",
+        "y",
+        "z"
+      ],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mug",
+      "group": "mug",
+      "method": "cad",
+      "description": "A cylindrical mug with an open top, 20 mm in diameter and 22 mm tall, with walls 3 mm thick. A simple D-shaped handle 3 mm thick protrudes from one side. The mug has a flat bottom and sits on the tabletop.",
+      "size_mm": {
+        "x": 20.0,
+        "y": 20.0,
+        "z": 22.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": "round_table",
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "cat",
+      "group": "cat",
+      "method": "organic",
+      "description": "A cat sitting upright beside the table. The body is a rounded teardrop shape about 25 mm long and 20 mm wide at the haunches, tapering upward to a chest about 15 mm wide. A round head with two triangular ears sits atop the chest. A curved tail wraps around one side. The cat sits on its hindquarters with front paws straight down, total height about 35 mm.",
+      "size_mm": {
+        "x": 25.0,
+        "y": 20.0,
+        "z": 35.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Mug is 18 mm in diameter and 22 mm tall",
+    "Cat is approximately 25 mm long, 20 mm wide, and 35 mm tall in a sitting pose",
+    "Base thickness is 4 mm",
+    "Increased mug diameter from 18 mm to 20 mm so that with 3 mm wall thickness the inner cavity is 14 mm across, giving a wall cross-section of 3 mm which exceeds the 1.5 mm minimum; the previous 0.9 mm measurement likely came from the handle or a thin region at the original proportions."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}

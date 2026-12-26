@@ -1,0 +1,145 @@
+{
+  "prompt": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 \u00d7 40 mm base",
+  "edit": null,
+  "edit_of": null,
+  "setup": "full",
+  "injected_fault": "api",
+  "all_checks_passed": true,
+  "checks_passed": 15,
+  "checks_total": 15,
+  "stop_reason": "all checks passed",
+  "still_failing": [],
+  "steps": 7,
+  "revision_rounds": 0,
+  "model_calls": 17,
+  "tokens": 11395,
+  "cost_usd": 0.001187,
+  "seconds": 19.5,
+  "checks": [
+    {
+      "check": "closed_mesh",
+      "applied_to": "scene",
+      "passed": true,
+      "measured": "watertight=True, consistent faces=True, volume=11198.0 mm3",
+      "limit": "watertight, consistent faces, volume above 0",
+      "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
+    },
+    {
+      "check": "one_piece",
+      "applied_to": "scene",
+      "passed": true,
+      "measured": "1 solid bodies (1 separate surfaces)",
+      "limit": "exactly 1 solid body",
+      "advice": "Place the objects so that each one rests on its support."
+    },
+    {
+      "check": "contact",
+      "applied_to": "cube on base",
+      "passed": true,
+      "measured": "gap 0.000 mm",
+      "limit": "at most 0.1 mm",
+      "advice": "Place cube again so that it rests on base."
+    },
+    {
+      "check": "overlap",
+      "applied_to": "base and cube",
+      "passed": true,
+      "measured": "depth 0.100 mm",
+      "limit": "at most 0.3 mm",
+      "advice": "Move base and cube apart."
+    },
+    {
+      "check": "printable",
+      "applied_to": "scene",
+      "passed": true,
+      "measured": "40.0 x 40.0 x 22.9 mm",
+      "limit": "200 x 200 x 200 mm",
+      "advice": "Make the scene smaller."
+    },
+    {
+      "check": "closed_mesh",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "watertight=True, consistent faces=True, volume=6430.1 mm3",
+      "limit": "watertight, consistent faces, volume above 0",
+      "advice": "Rebuild this object as one closed solid. Usually two parts only touch along an edge or a face: make them overlap by 0.5 mm."
+    },
+    {
+      "check": "one_piece",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "1 solid bodies (1 separate surfaces)",
+      "limit": "exactly 1 solid body",
+      "advice": "Place the objects so that each one rests on its support."
+    },
+    {
+      "check": "size",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "x size 20.00 mm",
+      "limit": "20 mm, within 0.50 mm",
+      "advice": "The x size must be 20 mm, but it is 20.00 mm."
+    },
+    {
+      "check": "size",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "y size 20.00 mm",
+      "limit": "20 mm, within 0.50 mm",
+      "advice": "The y size must be 20 mm, but it is 20.00 mm."
+    },
+    {
+      "check": "size",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "z size 20.00 mm",
+      "limit": "20 mm, within 0.50 mm",
+      "advice": "The z size must be 20 mm, but it is 20.00 mm."
+    },
+    {
+      "check": "planned_size",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "20.0 x 20.0 x 20.0 mm",
+      "limit": "20 x 20 x 20 mm, within 35%",
+      "advice": "Keep the outer size close to the planned size."
+    },
+    {
+      "check": "through_holes",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "1 holes in the mesh, 1 clear along z",
+      "limit": "1",
+      "advice": "Cut exactly 1 hole(s) right through along the z axis, longer than the object."
+    },
+    {
+      "check": "size",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "hole diameter 10.00 mm",
+      "limit": "10 mm, within 0.50 mm",
+      "advice": "The hole must be 10 mm across (radius 5)."
+    },
+    {
+      "check": "printable",
+      "applied_to": "cube",
+      "passed": true,
+      "measured": "thinnest wall 5.00 mm",
+      "limit": "at least 1.2 mm",
+      "advice": "Make every wall, rod, leg and panel at least 1.5 mm thick."
+    },
+    {
+      "check": "round_trip",
+      "applied_to": "scene.stl",
+      "passed": true,
+      "measured": "watertight=True, consistent faces=True, volume=11198.0 mm3; 1 solid bodies (1 separate surfaces)",
+      "limit": "loads, closed, one solid body",
+      "advice": "Assemble the scene again."
+    }
+  ],
+  "object_sha256": {
+    "base": "7dcc62edf26d5d1250cbb7f15263da148f2d71401a0f5e3f1ae5ffcbaa0c7c05",
+    "cube": "d3887e9b4404c9b002713e2d297c90f06451a32747761ab62f8ebe188f51793b"
+  },
+  "unchanged_since_edited_run": null
+}

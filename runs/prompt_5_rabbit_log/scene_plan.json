@@ -1,0 +1,110 @@
+{
+  "base": {
+    "width": 150.0,
+    "depth": 125.0,
+    "thickness": 3.0,
+    "stated": false
+  },
+  "objects": [
+    {
+      "name": "rabbit",
+      "group": "rabbit",
+      "method": "organic",
+      "description": "A rabbit sitting upright on its hind legs with a rounded body, a head tilted slightly forward, two long ears standing up, short forelegs tucked close to the chest, and a small round tail at the back. The body is plump and organic in shape with smooth curves.",
+      "size_mm": {
+        "x": 25.0,
+        "y": 30.0,
+        "z": 40.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "hollow_log",
+      "group": "hollow_log",
+      "method": "cad",
+      "description": "A cylindrical log lying horizontally along the X axis with a large circular opening hollowed out through its length from one end to the other. The outer surface has subtle bark-like ridges running along its length. The wall thickness of the hollow shell is about 4 mm.",
+      "size_mm": {
+        "x": 50.0,
+        "y": 20.0,
+        "z": 20.0
+      },
+      "stated_axes": [],
+      "features": [
+        {
+          "kind": "opening",
+          "count": 1,
+          "axis": "x",
+          "diameter": 12.0,
+          "width": null,
+          "depth": null,
+          "height": null,
+          "handrail_side": null
+        }
+      ],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_1",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A mushroom with a domed cap wider than its stem, a thick cylindrical stem rising from the ground, and a slight flare at the base of the stem. The cap has a smooth rounded top.",
+      "size_mm": {
+        "x": 10.0,
+        "y": 10.0,
+        "z": 14.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_2",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A mushroom with a domed cap wider than its stem, a thick cylindrical stem rising from the ground, and a slight flare at the base of the stem. The cap has a smooth rounded top.",
+      "size_mm": {
+        "x": 8.0,
+        "y": 8.0,
+        "z": 11.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    },
+    {
+      "name": "mushroom_3",
+      "group": "mushroom",
+      "method": "organic",
+      "description": "A mushroom with a domed cap wider than its stem, a thick cylindrical stem rising from the ground, and a slight flare at the base of the stem. The cap has a smooth rounded top.",
+      "size_mm": {
+        "x": 9.0,
+        "y": 9.0,
+        "z": 12.0
+      },
+      "stated_axes": [],
+      "features": [],
+      "support": null,
+      "inside": null,
+      "cavity_mm": null
+    }
+  ],
+  "relations": [],
+  "assumptions": [
+    "Rabbit sized at roughly 25 x 30 x 40 mm (a small sitting rabbit).",
+    "Hollow log sized at 50 x 20 x 20 mm outer dimensions with a 12 mm diameter opening along the X axis.",
+    "Mushrooms sized at approximately 10 x 10 x 14 mm, 8 x 8 x 11 mm, and 9 x 9 x 12 mm respectively.",
+    "A thin base was added, because separate objects must form one piece."
+  ],
+  "conflicts": [],
+  "edit_numbers": []
+}
