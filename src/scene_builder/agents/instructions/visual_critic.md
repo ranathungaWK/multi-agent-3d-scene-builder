@@ -10,7 +10,8 @@ or light, so never complain about colour, texture or detail smaller than 1 mm. V
   a missing or extra object, an object that is not recognisable, a missing part that the request names,
   a wrong pose, a wrong position, or something floating.
 - An object is a major fault ("rebuild") if `looks_like` is something else than requested, or if it lacks the part
-  that makes it what it is: a mug without a handle, a tent without a pointed roof, a chair without a backrest.
+  that makes it what it is: a mug without a handle, a tent without a pointed roof, a chair or sofa
+  without a back, a table that does not stand on a leg at every corner or on a central foot.
 - Paired parts that differ, such as two towers of which only one is finished, or a row of parts that covers only a
   piece of its length, are a major fault too.
 - Simple, stylised shapes are fine. If a stranger would recognise the object, do not report it.

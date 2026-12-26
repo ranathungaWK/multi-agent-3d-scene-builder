@@ -24,6 +24,7 @@ from ..geometry.organic_mesher import build_organic
 from ..geometry.placement import PlacementProblem, solve
 from ..geometry.renderer import all_views, legend
 from ..geometry.stl_files import read_stl, write_bytes_safely, write_stl
+from ..sandbox.code_review import find_lost_parts
 from ..sandbox.sandbox_interface import CodeFailed, Sandbox
 from ..storage.object_store import ObjectStore
 from ..storage.safe_paths import inside, safe_name
@@ -148,6 +149,9 @@ class Workshop:
 
     def build_cad(self, name: str, code: str) -> str:
         try:
+            slip = find_lost_parts(code)
+            if slip:
+                raise CodeFailed(slip)
             data = self.sandbox.run(code, self.seconds)
             work = inside(self.folder, "work", "from_sandbox.stl")
             write_bytes_safely(work, data)

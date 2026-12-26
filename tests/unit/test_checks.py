@@ -23,6 +23,7 @@ from scene_builder.contracts.scene_plan import Feature, ScenePlan
 from scene_builder.geometry.joining import join
 from scene_builder.geometry.meshes import placed
 from scene_builder.geometry.stl_files import write_stl
+from scene_builder.sandbox.code_review import find_lost_parts
 
 
 def test_closed_mesh():
@@ -184,3 +185,14 @@ def test_open_edges_are_located():
     torn = s.mesh(s.box(20, 20, 20))
     torn.update_faces(np.arange(len(torn.faces)) > 0)
     assert "Bad edges are near x" in check_closed_mesh(torn, "cube").advice
+
+
+def test_parts_lost_in_a_loop_are_found():
+    lost = "for x in (-9, 9):\n    result = Pos(x, 0, 0) * Box(2, 2, 9)\nresult += Box(20, 20, 2)"
+    assert "Line 2" in find_lost_parts(lost)
+    for good in (
+        "result = Box(20, 20, 2)\nfor x in (-9, 9):\n    result += Pos(x, 0, 0) * Box(2, 2, 9)",
+        "result = Box(9, 9, 9)\nfor x in (1, 2):\n    leg = Pos(x, 0, 0) * Box(2, 2, 9)\n    result = result + leg",
+        "legs = []\nfor x in (1, 2):\n    angle = math.sin(x)\n    legs.append(Pos(angle, 0, 0) * Box(1, 1, 1))",
+    ):
+        assert find_lost_parts(good) == ""

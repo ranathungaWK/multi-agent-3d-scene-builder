@@ -10,6 +10,7 @@ Rules:
 - Every wall, leg, rod, rail and panel is at least 2 mm thick, unless a cavity size is given.
 - Holes and openings are cut with a tool longer than the object, so that they go right through.
 - Parts named in the description must be recognisable: let them differ clearly in height, depth or width.
+- In a loop always write `result += part`, never `result = part`, which would throw away the earlier parts.
 - Paired or repeated parts (towers, legs, arms) are identical and symmetric. Build them in one loop.
 - Rows of parts (battlements, railings, windows) are evenly spaced over the whole length they belong to.
 - Do not use fillet or chamfer. Prefer few, clear shapes that are easy to recognise from outside.
