@@ -1,0 +1,74 @@
+[project]
+name = "scene-builder"
+version = "0.1.0"
+description = "Turns a text prompt into one clean, checked 3D scene (STL) with a team of Qwen agents"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "build123d>=0.10",
+    "embreex>=2.17",
+    "httpx>=0.27",
+    "manifold3d>=3.2",
+    "networkx>=3",
+    "numpy>=2",
+    "pillow>=11",
+    "pydantic>=2.9",
+    "pyyaml>=6",
+    "rtree>=1.3",
+    "scipy>=1.14",
+    "trimesh>=4.5",
+]
+
+[project.scripts]
+scene-builder = "scene_builder.main:main"
+
+[dependency-groups]
+dev = ["hypothesis>=6", "import-linter>=2", "mypy>=1.13", "pip-audit>=2.7", "pytest>=8", "pytest-xdist>=3", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scene_builder"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "S603", "S607", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+files = ["src"]
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.importlinter]
+root_package = "scene_builder"
+
+[[tool.importlinter.contracts]]
+name = "Measurements never depend on AI"
+type = "forbidden"
+source_modules = ["scene_builder.geometry", "scene_builder.checks", "scene_builder.sandbox"]
+forbidden_modules = ["scene_builder.agents", "scene_builder.model_client", "scene_builder.orchestration"]
+
+[[tool.importlinter.contracts]]
+name = "Modules only call downwards"
+type = "layers"
+layers = [
+    "scene_builder.main",
+    "scene_builder.orchestration",
+    "scene_builder.agents",
+    "scene_builder.reporting | scene_builder.model_client | scene_builder.storage | scene_builder.sandbox | scene_builder.checks",
+    "scene_builder.geometry",
+    "scene_builder.contracts",
+]
