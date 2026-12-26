@@ -13,5 +13,6 @@ or light, so never complain about colour, texture or detail smaller than 1 mm. V
 - `action`: "rebuild" for a wrong shape, "move" for a wrong position, "replan" for a missing or extra object.
 - `severity`: "major" if the request is not met, otherwise "minor".
 - `suggestion`: one concrete change of shape or position, with parts and directions.
+If changes are listed as necessary or as measured by code, they are correct. Never report them.
 Exact sizes, gaps and wall thickness are measured by code, so do not judge them.
 An empty list of faults is a good answer. Reply with JSON only.

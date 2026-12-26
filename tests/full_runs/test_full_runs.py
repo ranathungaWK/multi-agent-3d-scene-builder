@@ -267,3 +267,15 @@ def test_single_model_setup(tmp_path):
     summary, state, _ = go(tmp_path, CUBE_PROMPT, team, setup="single")
     assert summary["all_checks_passed"] and len(state.steps) == 6 and team.count("supervisor") == 0
     assert "assemble the scene first" in state.steps[1].outcome
+
+
+def test_critic_may_use_a_group_name(tmp_path):
+    fault = {"object": "Mushrooms", "problem": "look like balls", "suggestion": "wider cap", "action": "rebuild",
+             "severity": "major"}  # fmt: skip
+    better = MUSHROOM.replace("[7, 7, 4]", "[8, 8, 4]")
+    team = FakeTeam(planner=mushrooms(), organic_modeller=[MUSHROOM, better],
+                    prompt_auditor=json.dumps({"items": [{"item": "mushroom", "count": 3}]}),
+                    visual_critic=[json.dumps({"faults": [fault]}), "{}"])  # fmt: skip
+    summary, state, _ = go(tmp_path, "three mushrooms", team)
+    assert summary["all_checks_passed"] and team.count("organic_modeller") == 2
+    assert len({b.file_hash for b in state.builds.values()}) == 1, "all copies must get the correction"

@@ -11,6 +11,7 @@ from ..contracts.scene_plan import Size
 from .meshes import centred, to_manifold, to_trimesh
 
 GRID = 72
+MOST_OF_IT = 0.7
 
 
 def _turn(degrees: list[float]) -> np.ndarray:
@@ -82,10 +83,16 @@ def build_organic(shape: OrganicShape, size: Size, stated_axes: list[str]) -> tr
             h = np.maximum(k - np.abs(field - d), 0) / k
             field = np.minimum(field, d) - h * h * k / 4
     assert field is not None
+    removed = np.zeros(points.shape[:3], dtype=bool)
     for blob in shape.blobs:
         if blob.operation == "cut":
             d = _ellipsoid(points, blob) if blob.shape == "ellipsoid" else _capsule(points, blob)
             field = np.maximum(field, -d)
+            removed |= d < 0
+    for blob in added if removed.any() else []:
+        inside = (_ellipsoid(points, blob) if blob.shape == "ellipsoid" else _capsule(points, blob)) < 0
+        if inside.any() and removed[inside].mean() > MOST_OF_IT:
+            raise ValueError(f"a cut removes almost all of '{blob.part}'. Make the cut smaller or leave it out")
 
     grid = -field
     nx, ny, nz = grid.shape

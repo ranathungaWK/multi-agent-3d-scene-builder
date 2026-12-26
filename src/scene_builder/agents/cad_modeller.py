@@ -29,6 +29,11 @@ def describe(item: SceneObject) -> str:
         size = ", ".join(f"{k} {v:g} mm" for k, v in f.model_dump().items() if isinstance(v, float))
         side = f", handrail on the {f.handrail_side}" if f.handrail_side else ""
         lines.append(f"Must have: {f.count} x {f.kind} along the {f.axis} axis{': ' + size if size else ''}{side}")
+        if f.handrail_side and f.width:
+            lines.append(
+                f"Every step is a full {f.width:g} mm wide, measured WITHOUT the handrail. The handrail is extra and "
+                f"makes the whole object {s.x:g} mm wide. This is more important than the description."
+            )
     return "\n".join(lines)
 
 

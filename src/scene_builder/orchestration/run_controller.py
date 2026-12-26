@@ -197,7 +197,7 @@ class RunController:
     def _criticise(self, d: RoutingDecision) -> str:
         state = self.state
         assert state.scene
-        notes = "\n".join(c.change for c in self.shop.plan.conflicts)
+        notes = "\n".join([c.change for c in self.shop.plan.conflicts] + self._measured_edits())
         report = inspect(
             self.client,
             self.models.making,
@@ -216,7 +216,7 @@ class RunController:
         state, names = self.state, set(self.shop.plan.names())
         last_round = state.critic_rounds > self.limits.critic_rounds
         for fault in report.faults:
-            fault.object = fault.object.strip().lower().replace(" ", "_")
+            fault.object = self._which(fault.object, names)
             usable = fault.object in names or fault.action == "replan"
             if fault.action == "rebuild" and fault.object in names:
                 usable = state.builds[fault.object].critic_rounds < self.limits.critic_rounds
@@ -229,6 +229,27 @@ class RunController:
                 state.reported_faults.append(fault)
         major = [f"{f.object}: {f.problem} ({f.action})" for f in state.open_faults]
         return "critic found: " + "; ".join(major) if major else f"critic found no major fault. {report.summary}"[:300]
+
+    def _which(self, said: str, names: set[str]) -> str:
+        """The critic may say "mushrooms" for mushroom_1. Copies share one build, so the first one stands for all."""
+        said = said.strip().lower().replace(" ", "_")
+        if said in names:
+            return said
+        for o in self.shop.plan.objects:
+            if said.rstrip("s") in (o.group.rstrip("s"), o.name.rstrip("s")):
+                return o.name
+        return said
+
+    def _measured_edits(self) -> list[str]:
+        """An edited scene has no "before" image, so the critic gets the measured change."""
+        notes = []
+        for name, digest in self.state.old_files.items():
+            build = self.state.builds.get(name)
+            if build and build.status == "built" and build.file_hash != digest:
+                old, new = self.shop.store.get(digest).extents, self.shop.store.get(build.file_hash).extents
+                sizes = [" x ".join(f"{v:.1f}" for v in e) for e in (old, new)]
+                notes.append(f"Measured by code: {name} was {sizes[0]} mm and is now {sizes[1]} mm (x, y, z).")
+        return notes
 
     def _audit(self, d: RoutingDecision) -> str:
         audit = list_requirements(self.client, self.models.routing, self.state.prompt, self.state.edit_text, d.reason)

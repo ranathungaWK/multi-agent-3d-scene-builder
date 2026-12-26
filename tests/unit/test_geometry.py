@@ -11,7 +11,7 @@ from scene_builder.checks.overlap import overlap_depth
 from scene_builder.checks.run_all_checks import check_object, check_scene
 from scene_builder.contracts.agent_messages import OrganicShape, PositionHint
 from scene_builder.contracts.check_results import failed
-from scene_builder.contracts.scene_plan import Base, Relation, ScenePlan
+from scene_builder.contracts.scene_plan import Base, Relation, ScenePlan, Size
 from scene_builder.geometry.conflict_finder import resolve
 from scene_builder.geometry.joining import join
 from scene_builder.geometry.meshes import base_plate, placed
@@ -160,3 +160,18 @@ def test_images_show_the_scene_and_the_inside():
         return (a[..., 0] > a[..., 2] + 30).mean()
 
     assert orange_share(images["front"]) < 0.01 < orange_share(images["cut_box"])
+
+
+def test_a_cut_may_not_delete_a_whole_part():
+    stem = {"part": "stem", "shape": "capsule", "start": [0, 0, 0], "end": [0, 0, 10], "start_radius": 3}
+    cap = {"part": "cap", "shape": "ellipsoid", "center": [0, 0, 12], "radii": [6, 6, 6]}
+    cut = {"part": "c", "shape": "ellipsoid", "operation": "cut", "center": [0, 0, 3], "radii": [8, 8, 5]}
+    shape = OrganicShape.model_validate({"blend_mm": 1, "blobs": [stem, cap, cut]})
+    with pytest.raises(ValueError, match="stem"):
+        build_organic(shape, Size(x=12, y=12, z=18), [])
+
+
+def test_handrail_is_added_to_the_planned_width():
+    steps = {"kind": "steps", "count": 10, "width": 30, "height": 5, "depth": 8, "handrail_side": "left"}
+    plan = resolve(ScenePlan(objects=[s.item("stairs", 30, 80, 65, features=[steps])]))
+    assert plan.objects[0].size_mm.x == pytest.approx(31.9)

@@ -9,6 +9,7 @@ Rules:
 - It must be one connected solid. Parts must overlap by at least 0.5 mm where they join, never just touch.
 - Every wall, leg, rod, rail and panel is at least 2 mm thick, unless a cavity size is given.
 - Holes and openings are cut with a tool longer than the object, so that they go right through.
+- Parts named in the description must be recognisable: let them differ clearly in height, depth or width.
 - Do not use fillet or chamfer. Prefer few, clear shapes that are easy to recognise from outside.
 - Shelves: N shelf levels need N + 1 horizontal boards: bottom, dividers and top. Keep the front (-Y) open.
 - Steps: step number i (from 0) covers y from i * depth to the back and z from 0 to (i + 1) * height. A handrail on

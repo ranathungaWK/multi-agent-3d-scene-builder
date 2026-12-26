@@ -18,7 +18,9 @@ Rules:
 - Ears, tail and muzzle must stick out clearly beyond the head and body. Exaggerate them a little.
 - Sitting animal: a rump low at the back, an upright chest in front of it, straight front legs, folded back legs as
   flattened ellipsoids at the sides, and the head above the chest and slightly forward.
-- Mushroom: a thick stem and a wide cap, whose underside is cut flat or hollowed slightly.
+- Mushroom: a thick stem of at least half the height, and on top a flat, wide cap ellipsoid that is at least twice as
+  wide as the stem. No cuts are needed.
+- Cuts remove material from ALL shapes. Use them rarely, and never where a stem, leg or neck stands.
 
 Example of the idea, a duck 30 mm long: body ellipsoid center [0,0,8] radii [8,13,8]; neck capsule from [0,-9,11] to
 [0,-10,19] radii 3.5 and 3; head ellipsoid center [0,-11,21] radii [5,5.5,4.8]; beak ellipsoid center [0,-17,20]

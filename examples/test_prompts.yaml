@@ -1,0 +1,9 @@
+# The eight prompts of the assignment. Prompt 8 edits the result of prompt 4.
+- {id: 1, name: prompt_1_cube, text: "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 × 40 mm base"}
+- {id: 2, name: prompt_2_table_mug_cat, text: "A round table 60 mm across and 40 mm high with a mug on it, and a cat sitting beside the table, on a 120 × 80 mm base"}
+- {id: 3, name: prompt_3_staircase, text: "A straight staircase of ten steps, each 30 mm wide, 5 mm high and 8 mm deep, with a handrail on the left"}
+- {id: 4, name: prompt_4_living_room, text: "A living room on a 150 × 120 mm base: a sofa, a coffee table, a floor lamp and a bookshelf with four shelves, none of them touching"}
+- {id: 5, name: prompt_5_rabbit_log, text: "A rabbit beside a hollow log, with three mushrooms in front of them"}
+- {id: 6, name: prompt_6_gatehouse, text: "A castle gatehouse with two round towers, an arch you can see through and battlements along the wall"}
+- {id: 7, name: prompt_7_ball_in_box, text: "A 50 mm solid ball fully enclosed in a closed box 40 mm wide"}
+- {id: 8, name: prompt_8_edit, edit: prompt_4_living_room, text: "Move the lamp to the other side of the sofa and make the bookshelf 10 mm taller"}

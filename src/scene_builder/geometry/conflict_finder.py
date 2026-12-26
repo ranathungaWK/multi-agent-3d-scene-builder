@@ -7,6 +7,7 @@ from ..contracts.scene_plan import BASE, Base, Conflict, Feature, ScenePlan, Siz
 PRINTER_MM = 200.0
 WALL = 1.2
 CLEARANCE = 0.2
+RAIL = 1.9  # A 2 mm handrail beside the steps, overlapping them by 0.1 mm.
 AXES = ("x", "y", "z")
 
 
@@ -20,6 +21,9 @@ def tidy(plan: ScenePlan) -> ScenePlan:
     for o in plan.objects:
         if any(f.kind == "steps" for f in o.features):
             o.stated_axes = []  # Steps are measured one by one, because a handrail changes the outer size.
+            steps = next(f for f in o.features if f.kind == "steps")
+            if steps.handrail_side and steps.width:
+                o.size_mm.x = max(o.size_mm.x, _round(steps.width + RAIL))
         o.stated_axes = sorted(set(o.stated_axes))
         if o.inside:
             o.support = None
@@ -66,6 +70,9 @@ def _fit_inside(plan: ScenePlan, inner_name: str, outer_name: str) -> None:
             factor = limit / size
             for a in AXES if ball or inner.method == "organic" else (axis,):
                 setattr(inner.size_mm, a, _round(getattr(inner.size_mm, a) * factor))
+            for a in AXES:  # Sizes of the box that nobody asked for follow the smaller content.
+                if a not in outer.stated_axes:
+                    setattr(outer.size_mm, a, _round(getattr(inner.size_mm, a) + margin))
             change = f"{inner_name} was reduced from {old_inner:g} mm to {limit:g} mm ({shrink:.1%} smaller)."
             other = f"Enlarging {outer_name} to {need:g} mm would have been a {widen:.1%} change."
         else:
