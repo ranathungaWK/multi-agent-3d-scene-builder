@@ -17,6 +17,7 @@ from ..agents.visual_critic import inspect
 from ..contracts.agent_messages import CriticReport, RoutingDecision
 from ..contracts.check_results import failed
 from ..contracts.run_state import RunState, StepRecord
+from ..contracts.scene_plan import MOST_OBJECTS
 from ..model_client.client_interface import ModelClient, ModelError
 from ..model_client.spending import LimitReached, Spending
 from ..settings import Settings
@@ -242,6 +243,8 @@ class RunController:
         for fault in report.faults:
             fault.object = self._which(fault.object, names)
             usable = fault.object in names or fault.action == "replan"
+            if fault.action == "replan" and self._already_reported(fault.object):
+                usable = False
             if fault.action == "rebuild" and fault.object in names:
                 usable = state.builds[fault.object].critic_rounds < self.limits.critic_rounds
                 usable = usable and fault.object not in state.locked
@@ -253,6 +256,16 @@ class RunController:
                 state.reported_faults.append(fault)
         major = [f"{f.object}: {f.problem} ({f.action})" for f in state.open_faults]
         return "critic found: " + "; ".join(major) if major else f"critic found no major fault. {report.summary}"[:300]
+
+    def _already_reported(self, said: str) -> bool:
+        """ "Only 40 of 100 balls" is a decision that the report explains, not something to plan again."""
+        plan = self.shop.plan
+        groups = {o.group for o in plan.objects if said in (o.name, o.group)} | {said}
+        return any(
+            groups & set(c.objects) and max(c.original_numbers, default=0) > MOST_OBJECTS
+            for c in plan.conflicts
+            if c.problem.startswith(f"{max(c.original_numbers, default=0):g} x ")
+        )
 
     def _which(self, said: str, names: set[str]) -> str:
         """The critic may say "mushrooms" for mushroom_1. Copies share one build, so the first one stands for all."""

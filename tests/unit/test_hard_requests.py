@@ -50,6 +50,16 @@ def test_holes_in_three_directions_count_as_three():
     assert "but cube has 3" in coverage_problems(asked, cube, ["cube"], "a cube with two holes")[0]
 
 
+def test_things_stand_on_a_tray_that_covers_the_whole_ground():
+    tray, glass = s.item("tray", 120, 120, 8), s.item("glass", 30, 30, 60)
+    ground = {"width": 120, "depth": 120}
+    assert resolve(plan(base=ground, objects=[glass, tray])).get("glass").support == "tray"
+    beside = [{"subject": "glass", "kind": "beside", "target": "tray"}]
+    apart = resolve(plan(base=ground, objects=[glass, tray], relations=beside))
+    assert apart.get("glass").support is None and apart.base and apart.base.width > 150
+    assert resolve(plan(base={**ground, "stated": True}, objects=[glass, tray])).get("glass").support is None
+
+
 def test_nothing_can_be_inside_a_flat_base():
     fixed = resolve(plan(base={"width": 90, "depth": 90}, objects=[s.item("ball", 8, 8, 8, inside="base")]))
     assert fixed.get("ball").inside is None

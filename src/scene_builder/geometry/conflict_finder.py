@@ -34,13 +34,38 @@ def tidy(plan: ScenePlan) -> ScenePlan:
             o.support = None
         if o.support == BASE:
             o.support = None
+    _stand_on_flat_object(plan)
     roots = [o for o in plan.objects if not o.support and not o.inside]
+    if plan.base and not plan.base.stated and len(roots) > 1:  # Leave room beside a large object.
+        need = sum((o.size_mm.x + 8) * (o.size_mm.y + 8) for o in roots) / 0.6
+        grow = (need / (plan.base.width * plan.base.depth)) ** 0.5
+        if grow > 1:
+            plan.base.width = max(plan.base.width, min(PRINTER_MM, _round(plan.base.width * grow)))
+            plan.base.depth = max(plan.base.depth, min(PRINTER_MM, _round(plan.base.depth * grow)))
     if plan.base is None and len(roots) > 1:
         width = sum(o.size_mm.x for o in roots) + 8 * (len(roots) + 1)
         depth = sum(o.size_mm.y for o in roots) + 8 * (len(roots) + 1)
         plan.base = Base(width=min(PRINTER_MM, _round(width)), depth=min(PRINTER_MM, _round(depth)))
         plan.assumptions.append("A thin base was added, because separate objects must form one piece.")
     return plan
+
+
+def _stand_on_flat_object(plan: ScenePlan) -> None:
+    """A flat object that covers nearly the whole base, such as a tray or a board, carries the others. Beside it there
+    would be no room. An object that the request places next to it is left alone."""
+    if plan.base is None or plan.base.stated:
+        return
+    roots = [o for o in plan.objects if not o.support and not o.inside]
+    for flat in roots:
+        s = flat.size_mm
+        if s.x * s.y < 0.6 * plan.base.width * plan.base.depth or s.z > 0.2 * min(s.x, s.y):
+            continue
+        for o in roots:
+            beside = any({r.subject, r.target} == {o.name, flat.name} for r in plan.relations)
+            if o is not flat and not beside and o.size_mm.x < 0.7 * s.x and o.size_mm.y < 0.7 * s.y:
+                o.support = flat.name
+                plan.assumptions.append(f"{o.name} stands on {flat.name}, which covers the whole ground.")
+        return
 
 
 def _expand_copies(plan: ScenePlan) -> ScenePlan:

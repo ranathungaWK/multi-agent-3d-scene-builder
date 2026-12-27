@@ -59,8 +59,13 @@ result += (
 result -= Pos(0, -d / 2, 5) * Box(6, 3, 10)
 ```
 The pyramid is 30 mm wide and 40 mm high, stands on z = 0 and ends in a 0.4 mm tip: 14.8 = 30 / 2 - 0.2.
-A glass, goblet or vase is a foot, stem and bowl on one axis. Let the stem reach 2 mm into the solid bottom of the bowl
-and 1 mm into the foot, and cut the bowl's hollow so that it ends 3 mm above the stem.
+A wine glass or goblet (r outer radius, h total height): foot, stem and a bowl that is open on top:
+```python
+r, h = 15, 60
+result = Pos(0, 0, 1.5) * Cylinder(radius=r * 0.8, height=3) + Pos(0, 0, h * 0.25) * Cylinder(radius=2, height=h * 0.5)
+result += Pos(0, 0, h * 0.7) * Cone(bottom_radius=r * 0.4, top_radius=r, height=h * 0.6)
+result -= Pos(0, 0, h * 0.7 + 4) * Cone(bottom_radius=r * 0.4 - 1.7, top_radius=r - 1.7, height=h * 0.6)
+```
 Turning a cylinder: `Rot(90, 0, 0)` lays it along y (front to back), `Rot(0, 90, 0)` lays it along x (left to right).
 An arch in a wall seen from the front is a box with a cylinder laid along y at its upper edge, both cut away together:
 ```python
