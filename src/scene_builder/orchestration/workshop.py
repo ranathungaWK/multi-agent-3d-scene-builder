@@ -94,7 +94,7 @@ class Workshop:
                 raise ValueError(f"'{new.name}' already exists")
             added = new.model_dump()
             twin = next((o for o in data["objects"] if o["group"] == new.group), None)
-            if twin and self.state.old_plan is None:  # A further copy looks like the others.
+            if twin and self.state.old_plan is None and not new.stated_axes:  # A further copy looks like the others.
                 added |= {k: twin[k] for k in ("description", "size_mm", "features", "method", "stated_axes")}
             data["objects"].append(added)
             for r in old.relations:  # It also shares their position rules.
@@ -394,7 +394,7 @@ class Workshop:
         state.audit_problems = coverage_problems(
             audit, self.plan, in_scene, f"{state.request} {state.edit_request or ''}"
         )
-        for size in unmeasured_sizes(audit, self.plan):
+        for size in unmeasured_sizes(audit, self.plan, f"{state.request} {state.edit_request or ''}"):
             note = f"The size {size:g} mm was given to the modeller, but no check measures it."
             if note not in self.plan.assumptions:
                 self.plan.assumptions.append(note)

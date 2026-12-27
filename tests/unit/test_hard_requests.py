@@ -6,18 +6,20 @@ import manifold3d as m
 import pytest
 
 import shapes as s
-from fakes import FakeTeam, plan_text
+from fakes import FakeSandbox, FakeTeam, plan_text
 from full_runs.test_full_runs import CUBE_PROMPT, cube_team, go
 from scene_builder.agents.supervisor import choose_next
 from scene_builder.checks.basic_shape import check_basic_shape
 from scene_builder.checks.printable import thinnest_wall
 from scene_builder.checks.prompt_coverage import coverage_problems
 from scene_builder.checks.run_all_checks import check_object
-from scene_builder.contracts.agent_messages import AuditList
+from scene_builder.contracts.agent_messages import AuditList, PlanEdit
+from scene_builder.contracts.run_state import RunState
 from scene_builder.contracts.scene_plan import ScenePlan
 from scene_builder.geometry.conflict_finder import resolve
 from scene_builder.geometry.meshes import signed_volume, without_hidden_hollows
 from scene_builder.geometry.placement import PlacementProblem, solve
+from scene_builder.orchestration.workshop import Workshop
 
 
 def plan(**data) -> ScenePlan:
@@ -176,3 +178,31 @@ def test_a_larger_cube_can_stand_on_a_smaller_one(width, fits):
         return
     high = next(p for p in solve(scene, meshes, []) if p.object == "high")
     assert high.z == pytest.approx(19.9, abs=0.01) and abs(high.x) < 0.5
+
+
+def test_three_cubes_of_different_size_are_not_one_cube():
+    said = "A 30 mm cube on top of a 20 mm cube on top of a 40 mm cube"
+    asked = audit(("cube", 1), ("cube", 1), ("cube", 1), sizes=[30, 20, 40])
+    cubes = [s.item(f"cube_{n}", n, n, n, group="cube", description=f"measuring {n} mm") for n in (20, 30, 40)]
+    names = ["cube_20", "cube_30", "cube_40"]
+    assert not coverage_problems(asked, plan(objects=cubes), names, said)
+    for cube in cubes:  # The descriptions still say 20 and 30 mm, but the planned sizes are wrong.
+        cube.size_mm.x = cube.size_mm.y = cube.size_mm.z = 40
+    assert len(coverage_problems(asked, plan(objects=cubes), names, said)) == 2
+
+
+def test_an_added_object_keeps_its_own_stated_size(tmp_path):
+    state = RunState(prompt="cubes", plan=plan(objects=[s.item("cube_1", 40, 40, 40)]))
+    shop = Workshop(tmp_path, state, FakeSandbox())
+    small = s.item("cube_2", 20, 20, 20, stated_axes=["x", "y", "z"])
+    shop.change_plan(PlanEdit(add=[small, s.item("cube_3", 9, 9, 9)]))
+    assert [o.size_mm.x for o in shop.plan.objects] == [40, 20, 40]
+
+
+def test_a_contradiction_is_explained_once():
+    vague = {"problem": "impossible", "change": "kept", "original_numbers": [50, 40], "objects": ["ball", "box"]}
+    ball, box = (s.item(n, z, z, z, stated_axes=["x"]) for n, z in (("ball", 50), ("box", 40)))
+    ball.inside = "box"
+    assert [c.change for c in resolve(plan(objects=[ball, box], conflicts=[vague])).conflicts] == [
+        "ball was reduced from 50 mm to 37.4 mm (25.2% smaller)."
+    ]

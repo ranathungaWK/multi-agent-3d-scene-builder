@@ -121,6 +121,17 @@ def resolve(plan: ScenePlan) -> ScenePlan:
     _fit_printer(plan)
     empty = ("", "none", "n/a", "null")
     kept = [c for c in noted if c.change.strip().lower().rstrip(".") not in empty]
+    # Where code has found and solved the contradiction, the planner's own guess about it would only confuse.
+    kept = [
+        c
+        for c in kept
+        if not any(
+            set(c.objects) <= set(x.objects)
+            and set(c.original_numbers) <= set(x.original_numbers)
+            and x.original_numbers
+            for x in plan.conflicts
+        )
+    ]
     same = {c.problem for c in kept}
     plan.conflicts = kept + [c for c in plan.conflicts if c.problem not in same]
     return plan
