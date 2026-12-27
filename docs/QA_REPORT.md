@@ -1,6 +1,6 @@
 # QA report
 
-On 27 December 2026 the finished program was tested like a difficult user would test it: 134 live runs with the real
+On 27 December 2026 the finished program was tested like a difficult user would test it: 139 live runs with the real
 models (about $0.95), and 26 wrong keys, `.env` files and options on the command line. Every bug below was
 fixed, and nearly all got an offline test (`tests/unit/test_hard_requests.py`, `test_request_reader.py`, `test_key_and_options.py`).
 
@@ -45,6 +45,7 @@ fixed, and nearly all got an offline test (`tests/unit/test_hard_requests.py`, `
 | "100 balls" gave 2 balls | Copies are written out by code, up to 40 objects, and the limit is reported |
 | A 0.4 mm wall failed until the budget was used up | It is made 1.2 mm thick and reported as a contradiction |
 | A glass and a bottle on a tray, an elephant on a ball, a large cube on a small one had "no free place" | All three work |
+| Benches were planned on the picnic table and beside it at once | Beside wins |
 | Pyramids, houses, cars and mug handles often failed or looked wrong | The modeller has a tested pattern for each |
 
 **Keys, `.env` and options**
