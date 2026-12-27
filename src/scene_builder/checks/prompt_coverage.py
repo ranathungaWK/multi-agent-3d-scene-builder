@@ -103,9 +103,17 @@ def coverage_problems(audit: AuditList, plan: ScenePlan, in_scene: list[str], pr
                 problems.append(f"the prompt asks for {item.count} x {item.item}, but {o.name} has {sum(counts)}")
     known = numbers_in(plan)
     for value in [v for v in audit.sizes_mm if v > 0]:
-        if not any(abs(value - k) < 0.01 for k in known):
+        if not any(abs(value - k) < 0.01 for k in known) and value not in unmeasured_sizes(audit, plan):
             problems.append(f"the prompt states {value:g} mm, but no size in the plan uses it")
     return problems
+
+
+def unmeasured_sizes(audit: AuditList, plan: ScenePlan) -> list[float]:
+    """Sizes of details such as a cut-out. The plan has no field for them, but the modeller reads them in the
+    description. They count as covered, and the report says that they were not measured."""
+    known = numbers_in(plan)
+    told = [float(n) for o in plan.objects for n in re.findall(r"\d+(?:\.\d+)?(?= ?mm)", o.description)]
+    return [v for v in audit.sizes_mm if v in told and not any(abs(v - k) < 0.01 for k in known)]
 
 
 def _extra(audit: AuditList, plan: ScenePlan, said: set[str]) -> list[str]:

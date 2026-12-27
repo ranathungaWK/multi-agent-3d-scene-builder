@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-from ..checks.prompt_coverage import coverage_problems, words
+from ..checks.prompt_coverage import coverage_problems, unmeasured_sizes, words
 from ..checks.run_all_checks import check_object, check_scene
 from ..contracts.agent_messages import AuditList, Layout, OrganicShape, PlanEdit, PositionHint
 from ..contracts.check_results import CheckResult, failed
@@ -351,6 +351,10 @@ class Workshop:
         state.audit_problems = coverage_problems(
             audit, self.plan, in_scene, f"{state.request} {state.edit_request or ''}"
         )
+        for size in unmeasured_sizes(audit, self.plan):
+            note = f"The size {size:g} mm was given to the modeller, but no check measures it."
+            if note not in self.plan.assumptions:
+                self.plan.assumptions.append(note)
         state.audit_version = state.scene_version if state.scene else 0
         return "audit found: " + "; ".join(state.audit_problems) if state.audit_problems else "audit passed"
 

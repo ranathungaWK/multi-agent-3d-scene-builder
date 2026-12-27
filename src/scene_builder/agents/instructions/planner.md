@@ -38,6 +38,7 @@ Rules:
     sentences. Name every part that makes the object recognisable (a mug has a handle, a sofa has a back and armrests).
     Parts that the request names must stand out clearly: a tower is taller than its wall and sticks out in
     front of it, a lid is wider than its pot. Keep it simple and sturdy: every wall, leg and rod at least 2 mm thick. Do not mention other objects.
+    Sizes of details that have no field, such as a cut-out or a handle, are written here with their numbers in mm.
 12. List sizes you chose yourself in `assumptions`, but no positions: others decide those. Use `conflicts` only for contradictions that are not
     about size, such as "a square circle". Leave `cavity_mm` null and `edit_numbers` empty.
 Reply with JSON only.

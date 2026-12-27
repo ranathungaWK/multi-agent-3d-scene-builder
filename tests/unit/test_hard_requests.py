@@ -131,3 +131,10 @@ def test_something_can_balance_on_a_ball():
     meshes = {"ball": s.ball(40), "box": s.mesh(s.box(30, 30, 10))}
     box = next(p for p in solve(scene, meshes, []) if p.object == "box")
     assert abs(box.x) < 0.5 and abs(box.y) < 0.5 and box.z == pytest.approx(39.9, abs=0.05)
+
+
+def test_the_size_of_a_detail_may_stand_in_the_description():
+    said = "a cube with a 20 mm sphere cut out of each corner"
+    cube = plan(objects=[s.item("cube", 50, 50, 50, description=said)])
+    assert not coverage_problems(audit(("cube", 1), sizes=[50, 20]), cube, ["cube"], said)
+    assert coverage_problems(audit(("cube", 1), sizes=[50, 21]), cube, ["cube"], said)
