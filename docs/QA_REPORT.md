@@ -62,6 +62,8 @@ fixed, and nearly all got an offline test (`tests/unit/test_hard_requests.py`, `
 
 - **A detail in the wrong place can pass.** For "a 50 mm cube with a 20 mm sphere cut out of each corner", one run cut the
   corners and a later one cut the edges. Both passed. The report says when a size was not measured.
+- **Complicated objects can still fail.** On the final code, a picnic table with benches and an umbrella worked in 2 of 3
+  runs. In the third the table could not be built, and the program said so.
 - **The base is always rectangular.** A "round base" becomes a square one, and no check reports it.
 - **Animals are simple**, and a snail or a turtle is not always easy to recognise.
 - **The vision model** finds real mistakes, but also misses some. Its open remarks are in the report.
