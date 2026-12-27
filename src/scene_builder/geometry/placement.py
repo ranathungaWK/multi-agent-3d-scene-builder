@@ -137,7 +137,10 @@ def _nearest(
 ) -> tuple[float, float]:
     box, area = local.bounds, support.bounds
     half = local.extents[:2] / 2
-    room = (area[1] - area[0])[:2] / 2 - half * (1.0 if parent == BASE else 0.7)
+    top = (area[1] - area[0])[:2] / 2
+    if parent != BASE and (half <= 2 * top).all():  # A larger cube may stand on a smaller one, with an overhang.
+        half = np.minimum(half, top)
+    room = top - half * (1.0 if parent == BASE else 0.7)
     if (room < -1e-6).any():
         raise PlacementProblem(
             f"{name} ({local.extents[0]:.1f} x {local.extents[1]:.1f} mm) is too large for {parent} "

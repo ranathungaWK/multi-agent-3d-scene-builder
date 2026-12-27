@@ -17,7 +17,7 @@ from scene_builder.contracts.agent_messages import AuditList
 from scene_builder.contracts.scene_plan import ScenePlan
 from scene_builder.geometry.conflict_finder import resolve
 from scene_builder.geometry.meshes import signed_volume, without_hidden_hollows
-from scene_builder.geometry.placement import solve
+from scene_builder.geometry.placement import PlacementProblem, solve
 
 
 def plan(**data) -> ScenePlan:
@@ -164,3 +164,15 @@ def test_the_table_moves_too_if_there_is_no_room_on_its_other_side(tmp_path):
     at = {p.object: p.x for p in state.placements}
     assert at["lamp"] > at["table"] and abs(at["mug"] - at["table"]) < 25
     assert any("Also moved" in a for a in state.plan.assumptions)
+
+
+@pytest.mark.parametrize("width, fits", [(30, True), (60, False)])
+def test_a_larger_cube_can_stand_on_a_smaller_one(width, fits):
+    scene = plan(objects=[s.item("low", 20, 20, 20), s.item("high", width, width, 30, support="low")])
+    meshes = {"low": s.mesh(s.box(20, 20, 20)), "high": s.mesh(s.box(width, width, 30))}
+    if not fits:
+        with pytest.raises(PlacementProblem, match="too large"):
+            solve(scene, meshes, [])
+        return
+    high = next(p for p in solve(scene, meshes, []) if p.object == "high")
+    assert high.z == pytest.approx(19.9, abs=0.01) and abs(high.x) < 0.5
