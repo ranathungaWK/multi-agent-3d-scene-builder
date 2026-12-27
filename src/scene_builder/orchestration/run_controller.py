@@ -166,6 +166,8 @@ class RunController:
                 self.client, self.models.routing if state.planner_calls < 2 else self.models.making, state.request,
                 state.plan, state.edit_request if first_edit else None, "\n".join(problems), d.reason,
             )  # fmt: skip
+            if first_edit and not (edit.changes or edit.moves or edit.add or edit.remove):
+                return self._nothing_to_change()
             result = self.shop.change_plan(edit)
             if not first_edit:
                 state.revision_rounds += 1
@@ -174,6 +176,17 @@ class RunController:
         state.open_faults = [f for f in state.open_faults if f.action != "replan"]
         state.problem, state.placement_failures = "", 0
         return result
+
+    def _nothing_to_change(self) -> str:
+        """ "Make the unicorn bigger" in a scene without a unicorn must not look like a success."""
+        state = self.state
+        things = ", ".join(n.replace("_", " ") for n in self.shop.plan.names())
+        state.answer = (
+            f"No change was found that fits this scene. It contains: {things}. "
+            "Name one of these, and say what should be different, for example its size or position."
+        )
+        state.finished, state.stop_reason = True, "the edit does not change anything"
+        return "nothing to change"
 
     def _model(self, d: RoutingDecision) -> str:
         state, name = self.state, str(d.target)

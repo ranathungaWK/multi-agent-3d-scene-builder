@@ -72,3 +72,11 @@ def test_neighbours_are_named_so_that_nobody_builds_them_twice():
         "Build ONLY the ball. Others build these: chair, cube."
     )
     assert only_this(s.item("ball", 20, 20, 20), []) == ""
+
+
+def test_an_edit_that_changes_nothing_is_not_a_success(tmp_path):
+    go(tmp_path, CUBE_PROMPT, cube_team(), name="old")
+    summary, _, folder = go(
+        tmp_path, "make the unicorn bigger", cube_team(planner_edit="{}"), name="new", edit_of="old"
+    )
+    assert "It contains: cube" in summary["answer"] and not (folder / "scene.stl").exists()
