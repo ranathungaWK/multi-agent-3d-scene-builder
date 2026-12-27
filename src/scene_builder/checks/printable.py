@@ -10,6 +10,7 @@ from ..contracts.check_results import CheckResult
 LIMIT_MM = 200.0
 MIN_WALL = 1.2
 ROUNDING = 0.03
+PARALLEL = -0.97  # The two sides of a wall are parallel. A solid cone gets thin at its rim, which is an edge.
 
 
 def thinnest_wall(mesh: trimesh.Trimesh, samples: int = 6000) -> float:
@@ -19,7 +20,7 @@ def thinnest_wall(mesh: trimesh.Trimesh, samples: int = 6000) -> float:
     hits, rays, exits = mesh.ray.intersects_location(points - normals * 1e-3, -normals, multiple_hits=False)
     if not len(hits):
         return 0.0
-    opposite = (normals[rays] * mesh.face_normals[exits]).sum(axis=1) < -0.8
+    opposite = (normals[rays] * mesh.face_normals[exits]).sum(axis=1) < PARALLEL
     if not opposite.any():
         return float(mesh.extents.min())
     thick = np.linalg.norm(hits - points[rays], axis=1)[opposite]

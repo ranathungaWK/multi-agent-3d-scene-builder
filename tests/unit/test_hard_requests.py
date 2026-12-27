@@ -10,6 +10,7 @@ from fakes import FakeTeam, plan_text
 from full_runs.test_full_runs import CUBE_PROMPT, cube_team, go
 from scene_builder.agents.supervisor import choose_next
 from scene_builder.checks.basic_shape import check_basic_shape
+from scene_builder.checks.printable import thinnest_wall
 from scene_builder.checks.prompt_coverage import coverage_problems
 from scene_builder.checks.run_all_checks import check_object
 from scene_builder.contracts.agent_messages import AuditList
@@ -138,3 +139,28 @@ def test_the_size_of_a_detail_may_stand_in_the_description():
     cube = plan(objects=[s.item("cube", 50, 50, 50, description=said)])
     assert not coverage_problems(audit(("cube", 1), sizes=[50, 20]), cube, ["cube"], said)
     assert coverage_problems(audit(("cube", 1), sizes=[50, 21]), cube, ["cube"], said)
+
+
+def test_a_solid_cone_is_not_too_thin_but_a_thin_shell_is():
+    cone = m.Manifold.cylinder(10, 25, 3, 96)
+    assert thinnest_wall(s.mesh(cone)) > 1.2
+    assert thinnest_wall(s.mesh(cone - cone.translate((0, 0, -0.8)))) < 1.2
+
+
+def test_the_table_moves_too_if_there_is_no_room_on_its_other_side(tmp_path):
+    objects = [s.item("table", 60, 60, 40), s.item("mug", 10, 10, 10, support="table"), s.item("lamp", 12, 12, 50)]
+    places = [{"object": "table", "x": 25, "y": 0}, {"object": "lamp", "x": -40, "y": 0}]
+    names = ("table", "mug", "lamp")
+    team = FakeTeam(
+        planner=plan_text(base={"width": 120, "depth": 80, "stated": True}, objects=objects),
+        planner_edit=json.dumps({"moves": [{"object": "lamp", "kind": "opposite_side_of", "target": "table"}]}),
+        assembler=json.dumps({"reason": "", "positions": places}),
+        cad_modeller=lambda r: next(n for n in names if f"Object: {n}" in r.text),
+        prompt_auditor=json.dumps({"items": [{"item": n, "count": 1} for n in names], "sizes_mm": []}),
+    )
+    go(tmp_path, "a table, a mug on it and a lamp", team, name="old")
+    summary, state, _ = go(tmp_path, "move the lamp to the other side of the table", team, name="new", edit_of="old")
+    assert summary["all_checks_passed"], summary["still_failing"]
+    at = {p.object: p.x for p in state.placements}
+    assert at["lamp"] > at["table"] and abs(at["mug"] - at["table"]) < 25
+    assert any("Also moved" in a for a in state.plan.assumptions)

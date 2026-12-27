@@ -100,6 +100,10 @@ class Workshop:
             for r in old.relations:  # It also shares their position rules.
                 if twin and r.subject == twin["name"]:
                     data["relations"].append({"subject": new.name, "kind": r.kind, "target": r.target})
+        for m in edit.moves:  # A repair may not turn the user's request into something easier.
+            asked = [r for r in old.relations if r.subject == m.object and r.kind == "opposite_side_of"]
+            if asked and m.kind != "opposite_side_of":
+                raise ValueError(f"the user asked for {m.object} on the other side of {asked[0].target}: keep that")
         moved = {m.object for m in edit.moves}
         if moved:
             data["relations"] = [
@@ -275,7 +279,10 @@ class Workshop:
         locked = {n: old[n] for n in self.locked() if n in old and n in meshes}
         missing = [n for n in plan.names() if n not in meshes]
         try:
-            state.placements = solve(plan, meshes, hints, locked, bounds)
+            try:
+                state.placements = solve(plan, meshes, hints, locked, bounds)
+            except PlacementProblem:
+                state.placements = self._swap_sides(meshes, hints, locked, bounds)
         except PlacementProblem as error:
             state.problem, state.scene = str(error), None
             state.placement_failures += 1
@@ -304,6 +311,42 @@ class Workshop:
         keep_best(state, state.scene)
         text = f"scene {state.scene_version}: {len(checks) - len(bad)} of {len(checks)} checks passed"
         return text + (". " + "; ".join(r.line() for r in bad[:4]) if bad else "") + (f" ({note})" if note else "")
+
+    def _swap_sides(
+        self, meshes: dict[str, trimesh.Trimesh], hints: list[PositionHint], locked: dict[str, Placement],
+        bounds: dict[str, np.ndarray],
+    ) -> list[Placement]:  # fmt: skip
+        """If a table stands at the edge, nothing fits on its other side. Then the table moves too."""
+        old = {p.object: p for p in self.state.old_placements}
+        pairs = [r for r in self.plan.relations if r.kind == "opposite_side_of" and {r.subject, r.target} <= set(old)]
+        if not pairs:
+            raise PlacementProblem(self.state.problem or "there is no room on the other side")
+        moving: set[str] = set()
+        for r in pairs:
+            axis = side_axis(bounds[r.subject], bounds[r.target])
+            on_it = {n for n in self.plan.names() if n in old and r.target in self._supports(n)}
+            for name in {r.subject, r.target} | on_it:
+                p = old[name]
+                x, y = (-p.x, p.y) if axis == 0 else (p.x, -p.y)
+                hints = [h for h in hints if h.object != name]
+                hints.append(PositionHint(object=name, x=x, y=y, rotation_deg=p.rotation_deg))
+            moving |= {r.target} | on_it
+        found = solve(self.plan, meshes, hints, {n: p for n, p in locked.items() if n not in moving}, bounds)
+        self.state.locked = [n for n in self.state.locked if n not in moving]
+        names = ", ".join(sorted(n.replace("_", " ") for n in moving))
+        note = f"Also moved, because there was no room on the other side: {names}."
+        if note not in self.plan.assumptions:
+            self.plan.assumptions.append(note)
+        return found
+
+    def _supports(self, name: str) -> set[str]:
+        """Everything below an object: for a mug on a table, the table and the base."""
+        out: set[str] = set()
+        parent = self.plan.parent(name)
+        while parent and parent != BASE:
+            out.add(parent)
+            parent = self.plan.parent(parent)
+        return out
 
     def _add_relation(self, r: Relation, known: set[str]) -> None:
         same = any(r.subject == x.subject and r.target == x.target for x in self.plan.relations)
