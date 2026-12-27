@@ -282,6 +282,8 @@ class Workshop:
             try:
                 state.placements = solve(plan, meshes, hints, locked, bounds)
             except PlacementProblem:
+                if not self._sides_to_swap():
+                    raise
                 state.placements = self._swap_sides(meshes, hints, locked, bounds)
         except PlacementProblem as error:
             state.problem, state.scene = str(error), None
@@ -317,10 +319,7 @@ class Workshop:
         bounds: dict[str, np.ndarray],
     ) -> list[Placement]:  # fmt: skip
         """If a table stands at the edge, nothing fits on its other side. Then the table moves too."""
-        old = {p.object: p for p in self.state.old_placements}
-        pairs = [r for r in self.plan.relations if r.kind == "opposite_side_of" and {r.subject, r.target} <= set(old)]
-        if not pairs:
-            raise PlacementProblem(self.state.problem or "there is no room on the other side")
+        old, pairs = {p.object: p for p in self.state.old_placements}, self._sides_to_swap()
         moving: set[str] = set()
         for r in pairs:
             axis = side_axis(bounds[r.subject], bounds[r.target])
@@ -338,6 +337,10 @@ class Workshop:
         if note not in self.plan.assumptions:
             self.plan.assumptions.append(note)
         return found
+
+    def _sides_to_swap(self) -> list[Relation]:
+        known = {p.object for p in self.state.old_placements}
+        return [r for r in self.plan.relations if r.kind == "opposite_side_of" and {r.subject, r.target} <= known]
 
     def _supports(self, name: str) -> set[str]:
         """Everything below an object: for a mug on a table, the table and the base."""

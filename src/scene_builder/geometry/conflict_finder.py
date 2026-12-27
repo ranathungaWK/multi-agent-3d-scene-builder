@@ -35,6 +35,8 @@ def tidy(plan: ScenePlan) -> ScenePlan:
             o.inside = None
         if o.inside:
             o.support = None
+        if any(r.subject == o.name and r.target == o.support and r.kind != "not_touching" for r in plan.relations):
+            o.support = None  # A bench beside the table does not stand on the table.
         if o.support == BASE:
             o.support = None
     _stand_on_flat_object(plan)

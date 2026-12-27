@@ -206,3 +206,34 @@ def test_a_contradiction_is_explained_once():
     assert [c.change for c in resolve(plan(objects=[ball, box], conflicts=[vague])).conflicts] == [
         "ball was reduced from 50 mm to 37.4 mm (25.2% smaller)."
     ]
+
+
+def test_the_real_reason_is_given_when_something_does_not_fit(tmp_path):
+    objects = [s.item("low", 20, 20, 20), s.item("high", 60, 60, 30, support="low")]
+    shop = Workshop(tmp_path, RunState(prompt="boxes", plan=plan(objects=objects)), FakeSandbox())
+    shop.set_plan(shop.plan)
+    for name, width in (("low", 20), ("high", 60)):
+        shop._finish_build(name, "", s.mesh(s.box(width, width, 20 if name == "low" else 30)))
+    assert "high (60.0 x 60.0 mm) is too large for low" in shop.assemble(None)
+
+
+@pytest.mark.parametrize("frame, extra, good", [(True, False, True), (False, True, False)])
+def test_gaps_between_legs_are_not_drilled_holes(frame, extra, good):
+    table = s.box(60, 40, 4).translate((0, 0, 28)) - m.Manifold.cylinder(90, 3, 3, 48, True)
+    for x in (-28, 28):
+        for y in (-18, 18):
+            table += s.box(4, 4, 28).translate((x, y, 13))
+    for y in (-18, 18):
+        table += s.box(60, 4, 4).translate((0, y, 5))
+    block = s.box(60, 40, 30) - m.Manifold.cylinder(90, 3, 3, 48, True)
+    block -= m.Manifold.cylinder(90, 3, 3, 48, True).rotate((0, 90, 0)).translate((0, 10, 9))
+    drilled = s.item("thing", 60, 40, 30, features=[{"kind": "hole", "axis": "z", "diameter": 6}])
+    results = check_object(s.mesh(table if frame else block), drilled)
+    assert next(r for r in results if r.check == "through_holes").passed == good
+
+
+def test_a_bench_beside_the_table_does_not_stand_on_it():
+    things = [s.item("table", 80, 40, 35), s.item("bench", 70, 15, 20, support="table")]
+    rule = {"subject": "bench", "kind": "in_front_of", "target": "table"}
+    assert resolve(plan(objects=things)).get("bench").support == "table"
+    assert resolve(plan(objects=things, relations=[rule])).get("bench").support is None

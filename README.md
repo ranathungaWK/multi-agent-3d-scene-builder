@@ -65,7 +65,9 @@ If no sandbox works, the program stops. It never runs AI-written code without on
 
 ```mermaid
 flowchart LR
-  P[Prompt] --> S{{Supervisor}}
+  P[Prompt] --> RR[Request reader]
+  RR -- a scene --> S{{Supervisor}}
+  RR -- a question --> AN[Answer, nothing is built]
   S --> PL[Planner] & C[CAD modeller] & O[Organic modeller] & A[Assembler] & V[Visual critic] & AU[Prompt auditor]
   C -- code --> B[(Sandbox)]
   B & O --> K[Checks by code]
@@ -74,6 +76,9 @@ flowchart LR
   V & AU -- faults --> S
   S -- everything passed --> R[scene.stl + report]
 ```
+
+The request reader makes one cheap call before any work. It answers questions, and puts requests with spelling mistakes
+or in another language into correct English.
 
 After every step the supervisor sees what is built, what failed and what is possible, then chooses who works next.
 Code refuses choices that cannot work, such as finishing while a check fails. Only the object that failed is rebuilt.
@@ -85,9 +90,25 @@ Code refuses choices that cannot work, such as finishing while a check fails. On
 | `src/scene_builder/` | The program. Each folder inside has a short README. Start at `main.py` |
 | `runs/` | Saved results of the eight prompts and the four injected faults |
 | `comparison/` | Results of the 54 comparison runs. The table is in [docs/COMPARISON.md](docs/COMPARISON.md) |
-| `docs/` | [Design note](docs/DESIGN_NOTE.md), [security](docs/SECURITY.md), [plan](docs/PLAN.md) |
+| `docs/` | [Design note](docs/DESIGN_NOTE.md), [security](docs/SECURITY.md), [QA report](docs/QA_REPORT.md), [plan](docs/PLAN.md) |
 | `tests/` | Tests, all offline |
 | [LICENCES.md](LICENCES.md) | Every model and tool with its licence |
 
 In each run folder: `scene.stl`, `objects/` (one STL each), `checks.json` (every measured result), `images/` (what the
 vision model saw), `trace.jsonl` (every model call with reason, tokens, cost and time), `report.md` and `report.html`.
+
+## Test a scene with your own code
+
+All sizes are in millimetres, and any program that reads STL works. For example, `uv run python my_check.py runs/prompt_1_cube/scene.stl` with:
+
+```python
+import sys, trimesh
+
+mesh = trimesh.load_mesh(sys.argv[1])
+print("closed:", mesh.is_watertight, "surfaces:", mesh.body_count, "size:", mesh.extents.round(2))
+```
+
+Expect one surface. Only something hollow and closed has more: prompt 7 has two, the outside of the box and the space inside it.
+
+Exit codes of the program: 0 everything passed, 1 a scene with open problems, 2 wrong input or no connection, 3 the text was
+no scene and got an answer.
