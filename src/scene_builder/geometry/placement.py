@@ -151,7 +151,8 @@ def _nearest(
     gx, gy = np.meshgrid(xs, ys)
     spots = np.column_stack([gx.ravel(), gy.ravel()])
     if parent != BASE:
-        spots = _flat_spots(spots, half, support)
+        level = _flat_spots(spots, half, support)
+        spots = level if len(level) or not _is_round_on_top(support) else _highest_point(support)
         if not len(spots):
             raise PlacementProblem(f"{parent} has no flat place large enough for {name}")
     spots = spots[np.argsort(((spots - goal) ** 2).sum(axis=1), kind="stable")]
@@ -196,3 +197,14 @@ def _flat_spots(spots: np.ndarray, half: np.ndarray, support: trimesh.Trimesh) -
     good = np.isfinite(z).all(axis=1)
     good[good] = np.ptp(z[good], axis=1) < 0.5
     return spots[good]
+
+
+def _is_round_on_top(support: trimesh.Trimesh) -> bool:
+    """A ball or a hill has no level place at all, so things balance on its highest point."""
+    near_top = support.triangles_center[:, 2] > support.bounds[1][2] - 0.1 * support.extents[2]
+    level = near_top & (support.face_normals[:, 2] > 0.9999)
+    return bool(support.area_faces[level].sum() < 0.02 * support.extents[0] * support.extents[1])
+
+
+def _highest_point(support: trimesh.Trimesh) -> np.ndarray:
+    return support.vertices[[int(support.vertices[:, 2].argmax())], :2]

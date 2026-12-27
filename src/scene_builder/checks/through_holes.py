@@ -71,10 +71,9 @@ def check_hole(mesh: trimesh.Trimesh, name: str, f: Feature, total: int | None =
 
 
 def check_opening(mesh: trimesh.Trimesh, name: str, f: Feature) -> CheckResult:
-    """An arch or doorway: light must pass through along either horizontal axis (or the stated one)."""
-    axes = [f.axis] if f.axis != "z" else ["y", "x"]
-    if f.axis != "z":
-        axes += [a for a in "xy" if a != f.axis]
+    """An arch or doorway: light must pass through along a horizontal axis. A pipe or ring that stands upright is open
+    along z, so for those the view from above counts too."""
+    axes = [f.axis] + [a for a in "yx" if a != f.axis]
     found = {a: len(clear_openings(mesh, a, ground_closed=True)) for a in axes}
     return CheckResult(
         check="through_holes",

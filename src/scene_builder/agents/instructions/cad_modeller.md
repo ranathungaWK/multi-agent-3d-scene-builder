@@ -72,4 +72,24 @@ An arch in a wall seen from the front is a box with a cylinder laid along y at i
 wall -= Pos(0, 0, 8) * Box(16, 99, 16) + Pos(0, 0, 16) * Rot(90, 0, 0) * Cylinder(radius=8, height=99)
 ```
 A handle is a ring or a bracket whose middle lies on the OUTER wall, so that most of it sticks out to the side.
+A mug or cup (o is the outer width along x with the handle, h the height, r the body radius). The inside is cut last,
+so that the handle does not reach into it:
+```python
+o, h = 14, 12
+r, t = o * 0.36, max(1.0, h * 0.08)
+ring, side = h * 0.27, o / 2 - r
+body = Pos(-side, 0, h / 2) * Cylinder(radius=r, height=h)
+result = body + Pos(o / 2 - ring - t, 0, h / 2) * Rot(90, 0, 0) * Torus(major_radius=ring, minor_radius=t)
+result -= Pos(-side, 0, h / 2 + 1.5) * Cylinder(radius=r - 1.5, height=h)
+```
+A car, truck or cart (a long along x, b wide along y, c high). The wheels are lying cylinders that stick out below the
+body and at its sides, so that they can be seen. Never cut wheel arches:
+```python
+a, b, c = 60, 28, 24
+r = c * 0.22
+result = Pos(0, 0, r + c * 0.22) * Box(a, b - 5, c * 0.44) + Pos(-a * 0.05, 0, c * 0.8) * Box(a * 0.5, b - 8, c * 0.4)
+for x in (-a * 0.3, a * 0.3):
+    for y in (-1, 1):
+        result += Pos(x, y * (b / 2 - 2.5), r) * Rot(90, 0, 0) * Cylinder(radius=r, height=5)
+```
 Reply with one Python code block only.

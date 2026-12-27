@@ -27,6 +27,9 @@ def tidy(plan: ScenePlan) -> ScenePlan:
                 o.size_mm.x = max(o.size_mm.x, _round(steps.width + RAIL))
                 if steps.height:  # The rail also rises above the top step.
                     o.size_mm.z = max(o.size_mm.z, _round(steps.count * steps.height + RAIL_ABOVE))
+        for f in o.features:  # An upright pipe has an exact bore, which is measured like any drilled hole.
+            if f.kind == "opening" and f.axis == "z" and f.diameter and o.method == "cad":
+                f.kind = "hole"
         o.stated_axes = sorted(set(o.stated_axes))
         if o.inside == BASE:  # Nothing can be inside a flat plate: it stands on it.
             o.inside = None

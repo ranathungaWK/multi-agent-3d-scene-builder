@@ -2,6 +2,7 @@
 
 import json
 
+import manifold3d as m
 import pytest
 
 import shapes as s
@@ -10,10 +11,12 @@ from full_runs.test_full_runs import CUBE_PROMPT, cube_team, go
 from scene_builder.agents.supervisor import choose_next
 from scene_builder.checks.basic_shape import check_basic_shape
 from scene_builder.checks.prompt_coverage import coverage_problems
+from scene_builder.checks.run_all_checks import check_object
 from scene_builder.contracts.agent_messages import AuditList
 from scene_builder.contracts.scene_plan import ScenePlan
 from scene_builder.geometry.conflict_finder import resolve
 from scene_builder.geometry.meshes import signed_volume, without_hidden_hollows
+from scene_builder.geometry.placement import solve
 
 
 def plan(**data) -> ScenePlan:
@@ -111,3 +114,20 @@ def test_the_supervisor_never_reads_about_an_injected_fault(tmp_path):
     _, state, _ = go(tmp_path, CUBE_PROMPT, team, fault="tear")
     assert any("injected fault" in x.outcome for x in state.steps)
     assert not any("injected" in r.text for r in team.requests)
+
+
+@pytest.mark.parametrize("axis_of_bore, good", [("z", True), ("x", False)])
+def test_an_upright_pipe_is_open_from_above(axis_of_bore, good):
+    bore = {"kind": "opening", "axis": "z", "diameter": 14}
+    pipe = resolve(plan(objects=[s.item("pipe", 20, 20, 60, features=[bore])])).get("pipe")
+    drill = m.Manifold.cylinder(90, 7, 7, 96, True)
+    body = m.Manifold.cylinder(60, 10, 10, 96, True) - (drill if axis_of_bore == "z" else drill.rotate((0, 90, 0)))
+    results = [r for r in check_object(s.mesh(body), pipe) if r.check == "through_holes"]
+    assert results and all(r.passed for r in results) == good
+
+
+def test_something_can_balance_on_a_ball():
+    scene = plan(objects=[s.item("ball", 40, 40, 40), s.item("box", 30, 30, 10, support="ball")])
+    meshes = {"ball": s.ball(40), "box": s.mesh(s.box(30, 30, 10))}
+    box = next(p for p in solve(scene, meshes, []) if p.object == "box")
+    assert abs(box.x) < 0.5 and abs(box.y) < 0.5 and box.z == pytest.approx(39.9, abs=0.05)
