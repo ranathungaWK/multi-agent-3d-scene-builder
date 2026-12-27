@@ -171,7 +171,8 @@ def _nearest(
     wanted = ", ".join(f"{r.subject} {r.kind} {r.target}" for r in rules) or "no relations"
     raise PlacementProblem(
         f"no free place on {parent} for {name} ({local.extents[0]:.0f} x {local.extents[1]:.0f} mm) with "
-        f"{wanted}. {blocked['space']} places collide with other objects and {blocked['relation']} break a relation"
+        f"{wanted}. {blocked['space']} places collide with other objects and {blocked['relation']} break a relation. "
+        f"If {name} stands on one of these objects, for example on a tray, set that object as its support"
     )
 
 

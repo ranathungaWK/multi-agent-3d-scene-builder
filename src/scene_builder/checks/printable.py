@@ -43,7 +43,7 @@ def check_fits_printer(mesh: trimesh.Trimesh) -> CheckResult:
     return CheckResult(
         check="printable",
         applied_to="scene",
-        passed=bool((mesh.extents <= LIMIT_MM + 1e-6).all()),
+        passed=bool((mesh.extents <= LIMIT_MM + ROUNDING).all()),
         measured=f"{text} mm",
         limit="200 x 200 x 200 mm",
         advice="Make the scene smaller.",

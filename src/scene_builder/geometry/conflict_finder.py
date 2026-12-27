@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..contracts.scene_plan import BASE, Base, Conflict, Feature, ScenePlan, Size
+from ..contracts.scene_plan import BASE, MOST_OBJECTS, Base, Conflict, Feature, ScenePlan, Size
 
 PRINTER_MM = 200.0
 WALL = 1.2
@@ -17,8 +17,8 @@ def _round(value: float) -> float:
 
 
 def tidy(plan: ScenePlan) -> ScenePlan:
-    """Fills gaps the planner may leave: missing base, missing supports, part sizes."""
-    plan = plan.model_copy(deep=True)
+    """Fills gaps the planner may leave: copies, missing base, missing supports, part sizes."""
+    plan = _expand_copies(plan.model_copy(deep=True))
     for o in plan.objects:
         if any(f.kind == "steps" for f in o.features):
             o.stated_axes = []  # Steps are measured one by one, because a handrail changes the outer size.
@@ -28,6 +28,8 @@ def tidy(plan: ScenePlan) -> ScenePlan:
                 if steps.height:  # The rail also rises above the top step.
                     o.size_mm.z = max(o.size_mm.z, _round(steps.count * steps.height + RAIL_ABOVE))
         o.stated_axes = sorted(set(o.stated_axes))
+        if o.inside == BASE:  # Nothing can be inside a flat plate: it stands on it.
+            o.inside = None
         if o.inside:
             o.support = None
         if o.support == BASE:
@@ -41,6 +43,42 @@ def tidy(plan: ScenePlan) -> ScenePlan:
     return plan
 
 
+def _expand_copies(plan: ScenePlan) -> ScenePlan:
+    """Writes "ball, 5 copies" out as ball_1 to ball_5. Very large numbers are reduced and reported."""
+    if all(o.copies == 1 for o in plan.objects):
+        return plan
+    spare = MOST_OBJECTS - len(plan.objects)
+    taken = set(plan.names())
+    objects = []
+    for o in plan.objects:
+        wanted, o.copies = o.copies, 1
+        extra = min(wanted - 1, spare)
+        spare -= extra
+        objects.append(o)
+        number = 1
+        for _ in range(extra):
+            while f"{o.group[:34]}_{number}" in taken:
+                number += 1
+            twin = o.model_copy(deep=True, update={"name": f"{o.group[:34]}_{number}"})
+            taken.add(twin.name)
+            objects.append(twin)
+            plan.relations += [
+                r.model_copy(update={"subject": twin.name}) for r in list(plan.relations) if r.subject == o.name
+            ]
+        if extra < wanted - 1:
+            plan.conflicts.append(
+                Conflict(
+                    problem=f"{wanted} x {o.group} is more than the {MOST_OBJECTS} objects one scene can have.",
+                    change=f"{extra + 1} of them are built.",
+                    rejected_option="Joining them into one lump would not be separate objects.",
+                    original_numbers=[wanted],
+                    objects=[o.group],
+                )
+            )
+    plan.objects = objects
+    return plan
+
+
 def resolve(plan: ScenePlan) -> ScenePlan:
     """Returns a plan that can be built, with every change recorded as a conflict."""
     plan = tidy(plan)
@@ -49,6 +87,7 @@ def resolve(plan: ScenePlan) -> ScenePlan:
         if o.inside and o.inside != BASE:
             _fit_inside(plan, o.name, o.inside)
     for o in plan.objects:
+        _thick_enough(plan, o.name)
         _fit_holes(plan, o.name)
     _fit_base(plan)
     _fit_printer(plan)
@@ -99,6 +138,25 @@ def _fit_inside(plan: ScenePlan, inner_name: str, outer_name: str) -> None:
         )
     size = outer.size_mm
     outer.cavity_mm = Size(x=_round(size.x - 2 * WALL), y=_round(size.y - 2 * WALL), z=_round(size.z - 2 * WALL))
+
+
+def _thick_enough(plan: ScenePlan, name: str) -> None:
+    """Something thinner than the thinnest printable wall can never pass, whatever a modeller tries."""
+    size = plan.get(name).size_mm
+    for axis in AXES:
+        old = getattr(size, axis)
+        if old >= WALL:
+            continue
+        setattr(size, axis, WALL)
+        plan.conflicts.append(
+            Conflict(
+                problem=f"{name} is {old:g} mm thick, but the thinnest printable wall is {WALL} mm.",
+                change=f"It was made {WALL} mm thick.",
+                rejected_option=f"Keeping {old:g} mm would break or disappear in the print.",
+                original_numbers=[old],
+                objects=[name],
+            )
+        )
 
 
 def _fit_holes(plan: ScenePlan, name: str) -> None:

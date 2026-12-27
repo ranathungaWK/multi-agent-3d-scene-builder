@@ -11,6 +11,7 @@ from ..agents.common import BadReply
 from ..agents.organic_modeller import describe_shape
 from ..agents.planner import change_plan, make_plan
 from ..agents.prompt_auditor import list_requirements
+from ..agents.request_reader import read_request
 from ..agents.supervisor import choose_next
 from ..agents.visual_critic import inspect
 from ..contracts.agent_messages import CriticReport, RoutingDecision
@@ -45,6 +46,7 @@ class RunController:
     def run(self) -> RunState:
         state = self.state
         try:
+            self.read()
             while not state.finished:
                 stop = limit_reached(state, self.limits)
                 if stop:
@@ -60,6 +62,26 @@ class RunController:
         self._count()
         self.journal.save(state, "end")
         return state
+
+    def read(self) -> None:
+        """Before any work: is there something to build at all? This is input checking, not routing."""
+        state = self.state
+        if state.request_read or state.finished:
+            return
+        found = read_request(
+            self.client, self.models.routing, state.edit_text or state.prompt, state.request if state.edit_text else ""
+        )
+        state.request_read = True
+        if found.kind != "scene":
+            state.finished, state.answer, state.stop_reason = True, found.message, "the text does not describe a scene"
+        elif found.english:
+            self.say(f"Understood as: {found.english[:300]}")
+            if state.edit_text:
+                state.english_edit = found.english
+            else:
+                state.english_prompt = found.english
+        self._count()
+        self.journal.save(state, "read")
 
     def step(self) -> None:
         state, started = self.state, time.monotonic()
@@ -106,8 +128,8 @@ class RunController:
         return None
 
     def _full_prompt(self) -> str:
-        edit = self.state.edit_text
-        return f"{self.state.prompt}\n\nEdit requested later: {edit}" if edit else self.state.prompt
+        edit = self.state.edit_request
+        return f"{self.state.request}\n\nEdit requested later: {edit}" if edit else self.state.request
 
     def _count(self) -> None:
         if self.spending:
@@ -128,7 +150,7 @@ class RunController:
     def _plan(self, d: RoutingDecision) -> str:
         state = self.state
         if state.plan is None:
-            result = self.shop.set_plan(make_plan(self.client, self.models.routing, state.prompt, d.reason))
+            result = self.shop.set_plan(make_plan(self.client, self.models.routing, state.request, d.reason))
         else:
             first_edit = state.edit_text is not None and state.planner_calls == 0
             problems = list(state.audit_problems)
@@ -140,8 +162,8 @@ class RunController:
                 for n, b in state.builds.items() if b.status == "failed" and b.attempts >= self.limits.tries_per_object
             ]  # fmt: skip
             edit = change_plan(
-                self.client, self.models.routing if state.planner_calls < 2 else self.models.making, state.prompt,
-                state.plan, state.edit_text if first_edit else None, "\n".join(problems), d.reason,
+                self.client, self.models.routing if state.planner_calls < 2 else self.models.making, state.request,
+                state.plan, state.edit_request if first_edit else None, "\n".join(problems), d.reason,
             )  # fmt: skip
             result = self.shop.change_plan(edit)
             if not first_edit:
@@ -166,11 +188,12 @@ class RunController:
         before = build.file_hash
         tries = build.attempts + 2 * build.critic_rounds
         images = self.shop.images_of(name) if faults else None  # The modeller sees what the critic complained about.
+        others = [o.name for o in self.shop.plan.objects if o.group != item.group]
         if item.method == "cad":
-            code = write_code(self.client, model, item, last, problem, d.reason, tries, images)
+            code = write_code(self.client, model, item, last, problem, d.reason, tries, images, others)
             result = self.shop.build_cad(name, code)
         else:
-            shape = describe_shape(self.client, model, item, last, problem, d.reason, tries, images)
+            shape = describe_shape(self.client, model, item, last, problem, d.reason, tries, images, others)
             result = self.shop.build_organic(name, shape)
         if faults:
             build.critic_rounds += 1
@@ -263,7 +286,9 @@ class RunController:
         return notes
 
     def _audit(self, d: RoutingDecision) -> str:
-        audit = list_requirements(self.client, self.models.routing, self.state.prompt, self.state.edit_text, d.reason)
+        audit = list_requirements(
+            self.client, self.models.routing, self.state.request, self.state.edit_request, d.reason
+        )
         self.state.audit_rounds += 1
         if self.state.plan is None:
             self.state.audit = audit

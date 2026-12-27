@@ -20,7 +20,7 @@ from ..contracts.scene_plan import BASE, Placement, Relation, ScenePlan
 from ..geometry.conflict_finder import resolve
 from ..geometry.directions import side_axis
 from ..geometry.joining import join
-from ..geometry.meshes import base_plate, centred, placed, without_crumbs
+from ..geometry.meshes import base_plate, centred, placed, without_crumbs, without_hidden_hollows
 from ..geometry.organic_mesher import build_organic
 from ..geometry.placement import PlacementProblem, solve
 from ..geometry.renderer import all_views, legend
@@ -34,6 +34,9 @@ from .best_scene import keep_best
 
 # While the prompt says one of these words, no agent may drop the see-through check.
 SEE_THROUGH = re.compile(r"through|hollow|\b(arch|tunnel|tube|pipe|window|ring|opening)", re.I)
+
+# Only things described like this may have an empty space inside that nobody can see from outside.
+HOLLOW = re.compile(r"\b(hollow|empty|sealed|enclos\w*|cavity|closed (box|container|case))\b", re.I)
 
 
 class Workshop:
@@ -81,7 +84,7 @@ class Workshop:
             if change.new_size_mm:
                 self._resize(data, item, change.new_size_mm.model_dump(), list(change.changed_axes))
             if change.drop_opening:
-                if SEE_THROUGH.search(self.state.prompt):
+                if SEE_THROUGH.search(self.state.request):
                     raise ValueError("the prompt asks for something hollow or see-through, so the opening must stay")
                 item["features"] = [f for f in item["features"] if f["kind"] != "opening"]
             if change.new_description:
@@ -112,7 +115,7 @@ class Workshop:
 
     def _keep_parts(self, old: str, new: str) -> str:
         """A simpler description may not forget parts that the prompt names, such as the arches of a bridge."""
-        said = set(words(f"{self.state.prompt} {self.state.edit_text or ''}"))
+        said = set(words(f"{self.state.request} {self.state.edit_request or ''}"))
         lost = [w for w in dict.fromkeys(words(old)) if w in said and w not in words(new) and len(w) > 2]
         return f"{new} It must still have, as requested: {', '.join(lost)}." if lost else new
 
@@ -157,11 +160,17 @@ class Workshop:
             work = inside(self.folder, "work", "from_sandbox.stl")
             write_bytes_safely(work, data)
             mesh, crumbs = without_crumbs(read_stl(work))
+            mesh, filled = without_hidden_hollows(mesh) if not HOLLOW.search(self._about(name)) else (mesh, 0)
             mesh = centred(mesh)
         except (CodeFailed, ValueError) as error:
             return self._failed(name, code, str(error))
         note = f" ({crumbs} loose crumbs removed)" if crumbs else ""
+        note += f" ({filled} hidden hollow(s) filled)" if filled else ""
         return self._finish_build(name, code, mesh) + note
+
+    def _about(self, name: str) -> str:
+        item = self.plan.get(name)
+        return "hollow" if item.cavity_mm else item.description
 
     def build_organic(self, name: str, shape: OrganicShape) -> str:
         source = shape.model_dump_json(exclude_none=True)
@@ -339,7 +348,9 @@ class Workshop:
         state = self.state
         in_scene = [p.object for p in state.scene.placements] if state.scene else self.plan.names()
         state.audit = audit
-        state.audit_problems = coverage_problems(audit, self.plan, in_scene, f"{state.prompt} {state.edit_text or ''}")
+        state.audit_problems = coverage_problems(
+            audit, self.plan, in_scene, f"{state.request} {state.edit_request or ''}"
+        )
         state.audit_version = state.scene_version if state.scene else 0
         return "audit found: " + "; ".join(state.audit_problems) if state.audit_problems else "audit passed"
 

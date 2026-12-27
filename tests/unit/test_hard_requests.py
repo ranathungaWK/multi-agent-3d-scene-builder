@@ -1,0 +1,103 @@
+"""Bugs that difficult prompts revealed: copies, thin walls, wrong shapes, sealed hollows, repeated bad choices."""
+
+import json
+
+import pytest
+
+import shapes as s
+from fakes import FakeTeam, plan_text
+from full_runs.test_full_runs import CUBE_PROMPT, cube_team, go
+from scene_builder.agents.supervisor import choose_next
+from scene_builder.checks.basic_shape import check_basic_shape
+from scene_builder.checks.prompt_coverage import coverage_problems
+from scene_builder.contracts.agent_messages import AuditList
+from scene_builder.contracts.scene_plan import ScenePlan
+from scene_builder.geometry.conflict_finder import resolve
+from scene_builder.geometry.meshes import signed_volume, without_hidden_hollows
+
+
+def plan(**data) -> ScenePlan:
+    return ScenePlan.model_validate_json(plan_text(**data))
+
+
+def audit(*items, sizes=()):
+    return AuditList.model_validate({"items": [{"item": i, "count": n} for i, n in items], "sizes_mm": list(sizes)})
+
+
+def test_copies_are_written_out_and_a_huge_number_is_reported():
+    few = resolve(plan(objects=[s.item("ball", 8, 8, 8, copies=12)]))
+    assert len(few.objects) == 12 and len({o.build_key() for o in few.objects}) == 1 and not few.conflicts
+    many = resolve(plan(objects=[s.item("ball", 8, 8, 8, copies=100), s.item("box", 9, 9, 9)]))
+    assert len(many.objects) == 40 and many.conflicts[0].original_numbers == [100]
+    assert not coverage_problems(audit(("ball", 100), ("box", 1)), many, many.names(), "100 balls and a box")
+    assert resolve(many).names() == many.names()
+
+
+def test_a_wall_too_thin_to_print_is_made_thicker_and_reported():
+    fixed = resolve(plan(objects=[s.item("wall", 100, 0.4, 50, stated_axes=["x", "y", "z"])]))
+    assert fixed.get("wall").size_mm.y == 1.2 and fixed.conflicts[0].original_numbers == [0.4]
+    assert not coverage_problems(audit(("wall", 1), sizes=[100, 50, 0.4]), fixed, ["wall"], "a wall")
+
+
+def test_holes_in_three_directions_count_as_three():
+    holes = [{"kind": "hole", "axis": a, "diameter": 8} for a in "xyz"]
+    cube = plan(objects=[s.item("cube", 40, 40, 40, features=holes)])
+    asked = AuditList.model_validate(
+        {"items": [{"item": "cube", "count": 1}, {"item": "hole", "count": 3, "is_part_of_another_item": True}]}
+    )
+    assert not coverage_problems(asked, cube, ["cube"], "a cube with three holes")
+    asked.items[1].count = 2
+    assert "but cube has 3" in coverage_problems(asked, cube, ["cube"], "a cube with two holes")[0]
+
+
+def test_nothing_can_be_inside_a_flat_base():
+    fixed = resolve(plan(base={"width": 90, "depth": 90}, objects=[s.item("ball", 8, 8, 8, inside="base")]))
+    assert fixed.get("ball").inside is None
+
+
+@pytest.mark.parametrize("name, mesh, good", [
+    ("ball", s.ball(20), True), ("ball_2", s.mesh(s.box(20, 20, 20)), False),
+    ("cube", s.cube_with_hole(20, 10), True), ("cube", s.ball(20), False), ("football_table", s.ball(20), None),
+])  # fmt: skip
+def test_a_ball_is_round_and_a_cube_is_not(name, mesh, good):
+    results = check_basic_shape(mesh, s.item(name, 20, 20, 20))
+    assert [r.passed for r in results] == ([] if good is None else [good])
+
+
+def test_hidden_hollows_are_filled_and_nothing_else_changes():
+    box = s.closed_box(40, 1.2)
+    solid, filled = without_hidden_hollows(box)
+    assert filled == 1 and solid.body_count == 1 and signed_volume(solid) == pytest.approx(64000, rel=1e-6)
+    open_mesh = s.cube_with_hole()
+    assert without_hidden_hollows(open_mesh) == (open_mesh, 0)
+
+
+@pytest.mark.parametrize("text, surfaces", [("a plain box", 1), ("a hollow box", 2)])
+def test_a_hollow_stays_only_if_it_was_asked_for(tmp_path, text, surfaces):
+    planned = plan_text(objects=[s.item("box", 40, 40, 40, description=text)])
+    asked = json.dumps({"items": [{"item": "box", "count": 1}], "sizes_mm": []})
+    team = FakeTeam(planner=planned, cad_modeller="closed_box", prompt_auditor=asked)
+    _, state, folder = go(tmp_path, text, team)
+    import trimesh
+
+    assert trimesh.load_mesh(folder / "scene.stl").body_count == surfaces
+
+
+def test_after_a_refusal_only_possible_agents_are_offered():
+    seen = []
+
+    class Client:
+        def ask(self, request):
+            seen.append(request)
+            return type("Reply", (), {"text": '{"next_agent": "planner", "target": null, "reason": "x"}'})()
+
+    facts = {"possible_now": [{"next_agent": "planner"}, {"next_agent": "prompt_auditor"}]}
+    assert choose_next(Client(), "m", "a cat", facts, "finish() cannot work now").next_agent == "planner"
+    assert "assembler" not in json.dumps(seen[0].schema["properties"]["next_agent"])
+
+
+def test_the_supervisor_never_reads_about_an_injected_fault(tmp_path):
+    team = cube_team()
+    _, state, _ = go(tmp_path, CUBE_PROMPT, team, fault="tear")
+    assert any("injected fault" in x.outcome for x in state.steps)
+    assert not any("injected" in r.text for r in team.requests)

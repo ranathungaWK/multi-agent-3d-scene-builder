@@ -31,6 +31,7 @@ ring = Pos(12, 0, 10) * Rot(90, 0, 0) * Torus(major_radius=5, minor_radius=1.2)
 hole = Pos(0, 0, 10) * Cylinder(radius=5, height=60)
 lying = Pos(0, 0, 10) * Rot(0, 90, 0) * Cylinder(radius=10, height=50)
 roof = Pos(0, 20, 30) * Rot(90, 0, 0) * extrude(Polygon((-15, 0), (15, 0), (0, 12), align=None), 40)
+pyramid = extrude(Rectangle(30, 30), 40, taper=math.degrees(math.atan(14.8 / 40)))
 result = top + leg + slab - hole
 for i in range(4):
     result += Pos(10 * i - 15, 0, 5) * Box(3, 3, 10)
@@ -45,7 +46,21 @@ for i in range(n):
     result += Pos(-w / 2 - 0.9, (i + 0.5) * d, (i + 1) * h + rail - 2) * Box(2, d + 0.6, h + 2)
 ```
 The roof above is a triangle (points are x, z) that runs 40 mm along y, from y = 20 to y = -20. Use it for every sloped
-roof, tent or wedge. Never build a slope from steps or turned boxes.
+roof, tent or wedge. Never build a slope from steps or turned boxes. A house with a roof, always with these formulas
+(w wide, d deep, wall and roof heights add up to the outer height). The roof sinks 0.5 mm into the walls, so they join:
+```python
+w, d, wall, roof = 28, 22, 18, 10
+result = Pos(0, 0, wall / 2) * Box(w, d, wall)
+result += (
+    Pos(0, d / 2, wall - 0.5)
+    * Rot(90, 0, 0)
+    * extrude(Polygon((-w / 2, 0), (w / 2, 0), (0, roof + 0.5), align=None), d)
+)
+result -= Pos(0, -d / 2, 5) * Box(6, 3, 10)
+```
+The pyramid is 30 mm wide and 40 mm high, stands on z = 0 and ends in a 0.4 mm tip: 14.8 = 30 / 2 - 0.2.
+A glass, goblet or vase is a foot, stem and bowl on one axis. Let the stem reach 2 mm into the solid bottom of the bowl
+and 1 mm into the foot, and cut the bowl's hollow so that it ends 3 mm above the stem.
 Turning a cylinder: `Rot(90, 0, 0)` lays it along y (front to back), `Rot(0, 90, 0)` lays it along x (left to right).
 An arch in a wall seen from the front is a box with a cylinder laid along y at its upper edge, both cut away together:
 ```python
